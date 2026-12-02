@@ -623,6 +623,7 @@ class SakuraHUDManager:
         self.visible = False
         self._timer_id = None
         Gdk.Screen.get_default().connect("monitors-changed", self.on_monitors_changed)
+        Gdk.Screen.get_default().connect("composited-changed", self.on_composited_changed)
         self.rebuild_cards()
 
     def rebuild_cards(self):
@@ -640,9 +641,23 @@ class SakuraHUDManager:
         if was_vis:
             self.show_hud()
 
+    def on_composited_changed(self, scr):
+        if not self.visible:
+            return
+        if scr.is_composited():
+            for c in self.cards:
+                c.show_all()
+                if c.get_window():
+                    c.get_window().lower()
+        else:
+            for c in self.cards:
+                c.hide()
+
     def show_hud(self):
         self.visible = True
         self.stats.sample()
+        if not Gdk.Screen.get_default().is_composited():
+            return
         for c in self.cards:
             c.reposition()
             c.show_all()
@@ -686,6 +701,7 @@ class SakuraLauncher(Gtk.Window):
         self.set_keep_above(True)
         self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
         self.set_default_size(560, 490)
+        self.set_size_request(560, 490)
 
         vis = self.get_screen().get_rgba_visual()
         if vis:
@@ -693,6 +709,7 @@ class SakuraLauncher(Gtk.Window):
         self.set_app_paintable(True)
 
         self._apps = []
+        self._apps_mtime = 0.0
         self._load_apps()
         self._last_show = 0.0
         self._last_hide = 0.0
@@ -756,7 +773,20 @@ class SakuraLauncher(Gtk.Window):
         self.connect("focus-out-event", self.on_focus_out)
         self.connect("delete-event", lambda *_: (self.hide_popup(), True)[1])
 
-    def _load_apps(self):
+    def _apps_dir_mtime(self):
+        mt = 0.0
+        for p in ("/usr/share/applications", os.path.expanduser("~/.local/share/applications")):
+            try:
+                mt = max(mt, os.stat(p).st_mtime)
+            except OSError:
+                pass
+        return mt
+
+    def _load_apps(self, force=False):
+        cur_mt = self._apps_dir_mtime()
+        if not force and self._apps and cur_mt == self._apps_mtime:
+            return
+        self._apps_mtime = cur_mt
         self._apps.clear()
         seen = set()
         for app in Gio.AppInfo.get_all():
@@ -997,7 +1027,7 @@ class SakuraControl(Gtk.Window):
             ("Super+A", "Control Center"),
             ("Super+Shift+S", "Flameshot Snip"),
             ("Alt+Tab", "Live Window Preview"),
-            ("Super+Enter", "Kitty Terminal"),
+            ("Super+T", "Kitty Terminal"),
             ("Super+Arrows", "Snap / Tile Window"),
         ]
         for idx, (k, d) in enumerate(shortcuts):

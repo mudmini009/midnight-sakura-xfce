@@ -1,47 +1,58 @@
 <div align="center">
 
-<img src="assets/mascot/sakura-mascot-card.png" alt="Midnight Sakura Mascot" width="128" />
+<img src="assets/mascot/sakura-mascot-card.png" alt="Midnight Sakura XFCE Mascot" width="128" />
 
-# 🌸 Midnight Sakura XFCE
+# 🌸 Midnight Sakura XFCE — Dark Pink Anime Desktop Rice for Xubuntu & XFCE4
 
-**Dark-room friendly, anime-styled XFCE desktop rice with hardware-smooth animations, frosted glass blur, dual-monitor HUD widgets, live Alt+Tab thumbnails, and 1-click Performance Mode.**
+**Low-RAM, dark-room friendly anime XFCE rice with Picom v12.5 GLX blur & animations, Kitty terminal, live Alt+Tab thumbnails, dual-monitor CPU/RAM/GPU HUD, and 1-click Performance Mode.**
 
-![OS](https://img.shields.io/badge/Xubuntu-22.04%20%7C%2024.04-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
-![DE](https://img.shields.io/badge/XFCE-4.18%2B%20(X11)-2284F2?style=for-the-badge&logo=xfce&logoColor=white)
+![Primary OS](https://img.shields.io/badge/Main%20Dev%20OS-Xubuntu%2022.04%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
+![Supported](https://img.shields.io/badge/Works%20On-Xubuntu%2022.04%20%7C%2024.04%20%7C%20XFCE%204.16%2F4.18-2284F2?style=for-the-badge&logo=xfce&logoColor=white)
 ![Compositor](https://img.shields.io/badge/Picom-v12.5%20GLX-ff85b8?style=for-the-badge)
 ![Theme](https://img.shields.io/badge/Catppuccin-Mocha%20Pink-f5a9d0?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-c49bff?style=for-the-badge)
 
+[**✨ Highlights**](#-highlights) · [**🎛️ Performance Modes**](#%EF%B8%8F-visual--performance-modes) · [**⌨️ Shortcuts**](#%EF%B8%8F-keyboard-shortcuts--aliases) · [**🚀 One-Step Install**](#-installation-xubuntu--xfce-linux) · [**🗂️ Stack**](#%EF%B8%8F-whats-included)
+
 <br/>
 
-<img src="assets/wallpapers/sakura-moonlight-girl.jpg" alt="Midnight Sakura Wallpaper" width="88%" />
+<img src="assets/wallpapers/sakura-moonlight-girl.jpg" alt="Midnight Sakura Dark Anime XFCE Wallpaper" width="90%" />
 
 </div>
 
 ---
 
+> [!IMPORTANT]
+> **Built & Developed Primarily on Xubuntu 22.04 LTS (XFCE on X11)**
+> All themes, compositor rules, hybrid GPU safety settings, panel plugins, and hardware backlight hooks are developed and tested on **Xubuntu 22.04 LTS** as the main target, with automated compatibility for **Xubuntu 24.04 LTS** and modern Debian/Ubuntu XFCE desktops.
+
+---
+
 ## ✨ Highlights
 
-- **🌙 Eye-Friendly Dark Plum Aesthetic:** Designed for dark rooms with deep plum glass (`#140b16`) accented by soft sakura pink (`#ff85b8`) and twilight lavender (`#c49bff`) — zero harsh white glare.
-- **🪟 Native Compositor Animations (`picom v12.5` GLX):** Spring window open/close/minimize/tile transitions, `dual_kawase` frosted blur, `14px` rounded corners, and soft sakura focus glow.
-- **🖼️ Live `Alt+Tab` Window Thumbnails (`sakura-alttab`):** C + XComposite switcher cycling cleanly left-to-right with live window previews, compatible with both keyboard shortcuts and precision touchpad gestures.
-- **⚡ Sub-5ms Resident UI Daemon (`sakura-ui-daemon`):** Hosts the **Quick App Launcher** (`Super+Space`), **Control Center** (`Super+A`), and **Dual-Monitor Desktop Anime HUD** (CPU / RAM / GPU circular gauges + MPRIS media control) in a single shared runtime.
-- **🌸 Zero-Lag Falling Petals (`sakura-petals`):** Click-through C/Cairo cherry blossoms & sparkles across every connected monitor, auto-pausing in fullscreen and switching modes instantaneously via POSIX signals.
-- **💡 Real System Hardware Backlight + Flameshot Default:** Control Center drives real laptop panel backlight (via sysfs / `xfpm-power-backlight-helper`) and configures **Flameshot** (`Super+Shift+S` / `Print`) out of the box.
-- **🧰 Modern Terminal Stack Auto-Installed:** Installs **Kitty** (`>=0.37` with clipboard copy-on-select, animated cursor trails, and powerline tabs), **Fastfetch**, **Starship**, **btop++**, **cava**, **eza**, **bat**, and **fzf**.
+If you want a modern, animated **Linux anime desktop** that feels far snappier than Windows 11 or heavy desktop environments without burning your eyes in dark rooms:
+
+- **🌙 Dark-Room Friendly Plum & Sakura Palette:** Deep frosted plum glass (`#140b16`) accented by soft sakura pink (`#ff85b8`) and twilight lavender (`#c49bff`) with zero harsh white glare.
+- **🪟 Native `picom v12.5` GLX Compositing & Blur:** Smooth spring open/close/minimize/tile window animations, `dual_kawase` frosted blur, `14px` rounded corners, and AMD/NVIDIA hybrid-GPU-safe GLX tuning.
+- **🖱️ Ergonomic `34×30` Titlebar Controls & Polished Thunar:** Upgraded `Midnight-Sakura` XFWM4 SVG theme with oversized, high-contrast close/maximize/minimize pill buttons plus styled **Thunar File Manager** breadcrumbs, sidebars, settings dialogs, and frosted notifications.
+- **🖼️ Native C `Alt+Tab` Live Window Previews (`sakura-alttab`):** XComposite live window thumbnail cards cycling smoothly left-to-right across multi-monitor setups and precision touchpad gestures.
+- **⚡ Sub-5ms Resident UI Daemon (`sakura-ui-daemon`):** Hosts the **Quick App Launcher** (`Super+Space`), **Control Center** (`Super+A`), and **Dual-Monitor Desktop Anime HUD** (CPU / RAM / GPU circular gauges + MPRIS media control) in one lightweight process.
+- **🌸 Zero-Lag Falling Sakura Petals (`sakura-petals`):** Click-through C/Cairo cherry blossoms across all monitors that pause automatically in fullscreen apps and hide safely if compositing stops.
+- **💡 Real Hardware Backlight & Flameshot Default:** Control Center drives real laptop panel brightness (sysfs / `xfpm-power-backlight-helper`) alongside **Flameshot** (`Super+Shift+S` / `Print`).
+- **🧰 Modern Linux CLI & Kitty Terminal Auto-Installed:** Automatically provisions **Kitty** (`>=0.37` with clipboard copy-on-select, cursor trails, and powerline tabs), **Fastfetch**, **Starship**, **btop++**, **cava**, **eza**, **bat**, and **fzf**.
 
 ---
 
 ## 🎛️ Visual & Performance Modes
 
-Switch instantaneously via **Control Center (`Super+A`)** or CLI (`sakura-fx-ctl <mode>`):
+Switch instantaneously from **Control Center (`Super+A`)** or CLI (`sakura-fx-ctl <mode>`):
 
 | Mode | Command | What It Does | Best For |
 |---|---|---|---|
-| 🌸 **Full Visuals** | `sakura-fx-ctl full` | Desktop-layer petals + dual-monitor HUD + Picom blur & animations | Everyday coding, browsing & anime vibes |
-| 🌙 **Minimal HUD** | `sakura-fx-ctl chill` | Keeps Picom blur & CPU/RAM/GPU HUD while pausing falling petals | Focused reading or quiet battery saving |
-| 🌨️ **Petals Overlay** | `sakura-fx-ctl petals-above` | Gentle sparse petals float click-through above apps + HUD | Showcasing the rice / ambient aesthetic |
-| ⚡ **Performance Mode** | `sakura-fx-ctl perf` | Stops petals & HUD (`0%` overlay CPU) while keeping dark theme | Gaming, 3D rendering, or ROS simulation headroom |
+| 🌸 **Full Visuals** | `sakura-fx-ctl full` | Desktop-layer petals + dual-monitor HUD + Picom blur & animations | Everyday coding, ricing & anime vibes |
+| 🌙 **Minimal HUD** | `sakura-fx-ctl chill` | Keeps Picom glass blur & CPU/RAM/GPU HUD while pausing falling petals | Focused work, reading & battery saving |
+| 🌨️ **Petals Overlay** | `sakura-fx-ctl petals-above` | Sparse lightweight petals float click-through over windows + HUD | Desktop showcases & ambient chill |
+| ⚡ **Performance Mode** | `sakura-fx-ctl perf` | Pauses petals & HUD (`0%` overlay CPU) while keeping the dark theme | Gaming, 3D rendering, Gazebo / ROS headroom |
 
 ---
 
@@ -50,10 +61,10 @@ Switch instantaneously via **Control Center (`Super+A`)** or CLI (`sakura-fx-ctl
 | Shortcut / Command | Action |
 |---|---|
 | `Super + Space` | Toggle **Quick App Launcher** (press again or `Esc` to close; supports `=2+2` math & `>cmd`) |
-| `Super + A` | Toggle **Control Center** (modes, volume, backlight, blur strength, Kitty opacity, wallpapers) |
+| `Super + A` | Toggle **Control Center** (modes, audio volume, hardware backlight, blur, Kitty opacity, wallpapers) |
 | `Alt + Tab` / `Alt + Shift + Tab` | **Live Window Thumbnail Switcher** (left-to-right card cycling) |
-| `Super + Shift + S` / `Print` | **Flameshot** region screenshot & annotation (`flameshot gui`) |
-| `Super + Enter` / `Ctrl + Alt + T` | Launch **Kitty** terminal |
+| `Super + Shift + S` / `Print` | **Flameshot** interactive screenshot & annotation (`flameshot gui`) |
+| `Super + T` / `Ctrl + Alt + T` | Open **Kitty** terminal (keeps Xubuntu's native `Super+T` terminal shortcut) |
 | `Super + Arrow Keys` | Snap / tile active window |
 | `Ctrl + Alt + Left / Right` | Switch workspaces (`一 二 三 四`) |
 | `Super + E` / `Super + W` / `Super + L` | Thunar File Manager / Web Browser / Lock Screen |
@@ -61,7 +72,7 @@ Switch instantaneously via **Control Center (`Super+A`)** or CLI (`sakura-fx-ctl
 
 ---
 
-## 🚀 Installation (Xubuntu 22.04 / 24.04 x86_64)
+## 🚀 Installation (Xubuntu / XFCE Linux)
 
 ```bash
 git clone https://github.com/mudmini009/midnight-sakura-xfce.git
@@ -70,10 +81,11 @@ cd midnight-sakura-xfce
 ```
 
 > [!NOTE]
-> `install.sh` automatically backs up your previous `.config` and XFCE settings to `~/.local/state/midnight-sakura-backup-*`.
-> If **Kitty** is missing or older than `0.37`, the installer fetches the latest official Kitty release (enabling `copy_on_select clipboard` and `cursor_trail`) and sets it as the default XFCE terminal alongside **Flameshot**.
+> - `install.sh` safely backs up your existing `.config` and XFCE settings to `~/.local/state/midnight-sakura-backup-*`.
+> - Tested primarily on **Xubuntu 22.04 LTS** (`x86_64`).
+> - If **Kitty** is missing or older than `0.37`, the installer automatically installs the latest official Kitty release and sets it as the default Xubuntu terminal emulator alongside **Flameshot**.
 
-### Uninstall / Restore Defaults
+### Uninstall / Restore XFCE Defaults
 
 ```bash
 ./uninstall.sh
@@ -81,15 +93,15 @@ cd midnight-sakura-xfce
 
 ---
 
-## 🗂️ Repository Layout
+## 🗂️ What's Included
 
 ```text
 midnight-sakura-xfce/
 ├── assets/          # Custom dark anime art, SVG panel icons & wallpapers
 ├── bin/             # Native C tools (sakura-petals, sakura-alttab, sakura-toggle) & UI daemon
-├── config/          # Picom v12.5, Kitty, GTK3, Starship, Fastfetch, btop++, cava, Flameshot, XFCE panel
+├── config/          # Picom v12.5, Kitty, GTK3 (Thunar/panels/dialogs), Starship, Fastfetch, btop++, cava, Flameshot
 ├── scripts/         # Papirus-Sakura-Dark icon builder & xfconf-query desktop applier
-├── themes/          # Midnight-Sakura SVG XFWM4 titlebar theme
+├── themes/          # Midnight-Sakura SVG XFWM4 theme (30px bars + 34x30 pill window buttons)
 ├── install.sh       # Automated installer & backup script
 └── uninstall.sh     # Clean removal & XFCE restore script
 ```
@@ -97,5 +109,5 @@ midnight-sakura-xfce/
 ---
 
 <p align="center">
-  <sub>made by mudmini009</sub>
+  <sub>If Midnight Sakura upgrades your XFCE desktop, consider leaving a ⭐ on GitHub · made by mudmini009</sub>
 </p>

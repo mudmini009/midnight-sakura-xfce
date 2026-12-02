@@ -264,6 +264,20 @@ cat > "$HOME/.config/xfce4/helpers.rc" << 'EOF'
 TerminalEmulator=kitty
 EOF
 
+mkdir -p "$HOME/.local/share/xfce4/helpers"
+cat > "$HOME/.local/share/xfce4/helpers/kitty.desktop" << EOF
+[Desktop Entry]
+NoDisplay=true
+Version=1.0
+Encoding=UTF-8
+Type=X-XFCE-Helper
+X-XFCE-Category=TerminalEmulator
+X-XFCE-CommandsWithParameter=$HOME/.local/bin/kitty "%s"
+Icon=$HOME/.local/opt/kitty/share/icons/hicolor/256x256/apps/kitty.png
+Name=kitty
+X-XFCE-Commands=$HOME/.local/bin/kitty
+EOF
+
 KITTY_ICON="$HOME/.local/opt/kitty/share/icons/hicolor/256x256/apps/kitty.png"
 [ -f "$KITTY_ICON" ] || KITTY_ICON="utilities-terminal"
 

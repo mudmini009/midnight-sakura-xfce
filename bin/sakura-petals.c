@@ -103,7 +103,9 @@ static void set_click_through(GtkWidget *win) {
 }
 
 static void update_visibility_and_layer(void) {
-    gboolean show = (!paused_manual && !paused_fullscreen);
+    GdkScreen *scr = gdk_screen_get_default();
+    gboolean composited = scr ? gdk_screen_is_composited(scr) : TRUE;
+    gboolean show = (composited && !paused_manual && !paused_fullscreen);
     for (int mi = 0; mi < n_mons; mi++) {
         GtkWidget *win = mons[mi].win;
         if (!show) {
@@ -381,6 +383,11 @@ static void apply_mode_char(char c) {
     update_visibility_and_layer();
 }
 
+static void on_composited_changed(GdkScreen *scr, gpointer user_data) {
+    (void)scr; (void)user_data;
+    update_visibility_and_layer();
+}
+
 static void on_posix_sig(int sig) {
     char c = (sig == SIGUSR1) ? '0' : (sig == SIGHUP ? '2' : '1');
     if (sig_pipe[1] >= 0) {
@@ -462,6 +469,7 @@ int main(int argc, char **argv) {
     signal(SIGUSR1, on_posix_sig);
     signal(SIGUSR2, on_posix_sig);
     signal(SIGHUP, on_posix_sig);
+    g_signal_connect(scr, "composited-changed", G_CALLBACK(on_composited_changed), NULL);
     if (sig_pipe[0] >= 0) {
         GIOChannel *ch = g_io_channel_unix_new(sig_pipe[0]);
         g_io_add_watch(ch, G_IO_IN, on_sig_pipe, NULL);

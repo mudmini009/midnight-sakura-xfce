@@ -17,7 +17,11 @@ ui_running() {
 
 ensure_petals_daemon() {
   if ! pgrep -x sakura-petals >/dev/null 2>&1; then
-    nohup "$HOME/.local/bin/sakura-petals" "${1:---paused}" >/dev/null 2>&1 &
+    if [ -n "${1:-}" ]; then
+      nohup "$HOME/.local/bin/sakura-petals" "$1" >/dev/null 2>&1 &
+    else
+      nohup "$HOME/.local/bin/sakura-petals" >/dev/null 2>&1 &
+    fi
     for _ in 1 2 3 4 5 6 7 8 9 10; do
       [ -f "$STATE_DIR/petals_state" ] && break
       sleep 0.02
@@ -29,7 +33,7 @@ set_petals_mode() {
   local want="$1"
   if ! pgrep -x sakura-petals >/dev/null 2>&1; then
     case "$want" in
-      desktop) ensure_petals_daemon ;;
+      desktop) ensure_petals_daemon "" ;;
       above)   ensure_petals_daemon "--above" ;;
       off)     printf "off\n" > "$STATE_DIR/petals_state" ;;
     esac
@@ -71,7 +75,16 @@ start_alttab() {
 start_picom() {
   if ! pgrep -x picom >/dev/null 2>&1; then
     xfconf-query -c xfwm4 -p /general/use_compositing -s false 2>/dev/null || true
-    "$HOME/.local/bin/picom" --config "$HOME/.config/picom/picom.conf" --log-level warn --log-file "$STATE_DIR/picom.log" -b
+    if command -v systemd-run >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
+      systemctl --user reset-failed sakura-picom.service 2>/dev/null || true
+      systemd-run --user --unit=sakura-picom \
+        --property=Restart=on-failure --property=RestartSec=1 \
+        --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" \
+        "$HOME/.local/bin/picom" --config "$HOME/.config/picom/picom.conf" --log-level warn --log-file "$STATE_DIR/picom.log" >/dev/null 2>&1 || \
+      "$HOME/.local/bin/picom" --config "$HOME/.config/picom/picom.conf" --log-level warn --log-file "$STATE_DIR/picom.log" -b
+    else
+      "$HOME/.local/bin/picom" --config "$HOME/.config/picom/picom.conf" --log-level warn --log-file "$STATE_DIR/picom.log" -b
+    fi
   fi
 }
 

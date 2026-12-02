@@ -163,9 +163,32 @@ popover.background {
 
 headerbar {
   background-color: #160e1c;
-  background-image: linear-gradient(to bottom, #1c1124, #140c19);
-  border-bottom: 1px solid rgba(255, 133, 184, 0.16);
+  background-image: linear-gradient(to bottom, #1e1227, #140c19);
+  border-bottom: 1px solid rgba(255, 133, 184, 0.20);
   color: #f8e4ef;
+  min-height: 36px;
+}
+
+headerbar button.titlebutton {
+  min-width: 28px;
+  min-height: 24px;
+  padding: 2px 6px;
+  margin: 4px 2px;
+  border-radius: 8px;
+  background-color: rgba(255, 133, 184, 0.14);
+  color: #ffd6ea;
+  border: 1px solid rgba(255, 133, 184, 0.22);
+  transition: all 140ms ease;
+}
+
+headerbar button.titlebutton:hover {
+  background-color: rgba(255, 133, 184, 0.32);
+  color: #ffffff;
+}
+
+headerbar button.titlebutton.close:hover {
+  background-color: rgba(255, 110, 156, 0.45);
+  border-color: #ff6e9c;
 }
 
 notebook > header {
@@ -208,23 +231,148 @@ switch:checked {
 }
 
 /* --- Thunar File Manager Polish --- */
+.thunar window,
+window.thunar {
+  background-color: rgba(17, 10, 22, 0.95);
+  color: #f6e4ef;
+}
+
 .thunar toolbar {
-  background-color: rgba(20, 11, 26, 0.88);
-  border-bottom: 1px solid rgba(255, 133, 184, 0.16);
-  padding: 4px 6px;
+  background-color: rgba(22, 12, 28, 0.92);
+  background-image: linear-gradient(to bottom, rgba(32, 18, 40, 0.94), rgba(18, 10, 24, 0.92));
+  border-bottom: 1px solid rgba(255, 133, 184, 0.20);
+  padding: 5px 8px;
+}
+
+.thunar toolbar button {
+  border-radius: 9px;
+  padding: 4px 8px;
+  margin: 0 2px;
+  color: #edd5e4;
+  border: 1px solid transparent;
+  transition: all 140ms ease;
+}
+
+.thunar toolbar button:hover {
+  background-color: rgba(255, 133, 184, 0.18);
+  border-color: rgba(255, 133, 184, 0.28);
+  color: #ffffff;
+}
+
+.thunar .path-bar button,
+.thunar #location-bar button {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 133, 184, 0.14);
+  border-radius: 9px;
+  padding: 4px 10px;
+  margin: 0 2px;
+  color: #e6cedc;
+}
+
+.thunar .path-bar button:checked,
+.thunar .path-bar button.current {
+  background: linear-gradient(135deg, rgba(255, 133, 184, 0.26), rgba(196, 155, 255, 0.18));
+  border-color: rgba(255, 133, 184, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.thunar toolbar entry,
+.thunar #location-bar entry {
+  background-color: rgba(29, 16, 36, 0.95);
+  border: 1px solid rgba(255, 133, 184, 0.36);
+  border-radius: 10px;
+  padding: 4px 10px;
+  color: #ffeaf4;
 }
 
 .thunar .sidebar,
 .thunar .sidebar .view {
-  background-color: rgba(16, 9, 21, 0.82);
-  color: #eed4e4;
+  background-color: rgba(15, 8, 20, 0.90);
+  color: #edd3e3;
+  border-right: 1px solid rgba(255, 133, 184, 0.14);
+  padding: 4px;
+}
+
+.thunar .sidebar row {
+  border-radius: 9px;
+  padding: 4px 8px;
+  margin: 1px 4px;
+}
+
+.thunar .sidebar row:hover {
+  background-color: rgba(255, 133, 184, 0.12);
 }
 
 .thunar .sidebar row:selected,
 .thunar .standard-view .view:selected {
   background-color: rgba(255, 133, 184, 0.24);
   color: #ffffff;
-  border-radius: 8px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(255, 133, 184, 0.42);
+}
+
+.thunar .standard-view,
+.thunar .standard-view .view {
+  background-color: rgba(19, 11, 25, 0.90);
+  color: #f6e4ef;
+}
+
+.thunar statusbar {
+  background-color: rgba(15, 8, 20, 0.92);
+  border-top: 1px solid rgba(255, 133, 184, 0.16);
+  color: #bfa0bb;
+  padding: 3px 10px;
+  font-size: 10px;
+}
+
+/* --- Dialogs, Settings Manager & Appfinder Polish --- */
+window.dialog,
+messagedialog,
+#xfce4-settings-manager,
+#xfce4-appfinder {
+  background-color: #140b19;
+  color: #f6e4ef;
+}
+
+window.dialog entry,
+#xfce4-appfinder entry,
+#xfce4-settings-manager entry {
+  background-color: rgba(29, 16, 36, 0.96);
+  border: 1px solid rgba(255, 133, 184, 0.30);
+  border-radius: 10px;
+  padding: 5px 10px;
+  color: #ffeaf4;
+}
+
+window.dialog entry:focus,
+#xfce4-appfinder entry:focus,
+#xfce4-settings-manager entry:focus {
+  border-color: #ff85b8;
+  box-shadow: 0 0 0 2px rgba(255, 133, 184, 0.18);
+}
+
+button.suggested-action {
+  background-image: linear-gradient(135deg, #ff6fa8, #c49bff);
+  color: #160b1b;
+  font-weight: 700;
+  border-radius: 10px;
+  border: none;
+}
+
+button.destructive-action {
+  background-image: linear-gradient(135deg, #ff4d79, #d93b6b);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 10px;
+  border: none;
+}
+
+tooltip.background {
+  background-color: rgba(18, 10, 24, 0.96);
+  color: #ffe6f2;
+  border: 1px solid rgba(255, 133, 184, 0.38);
+  border-radius: 10px;
 }
 
 /* --- Whisker Menu Popup --- */

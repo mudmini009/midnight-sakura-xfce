@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2" height="26" viewBox="0 0 2 26">
+<svg xmlns="http://www.w3.org/2000/svg" width="2" height="30" viewBox="0 0 2 30">
   <defs>
   <linearGradient id="tbAct" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#1d1124"/>
+    <stop offset="0%" stop-color="#1e1125"/>
     <stop offset="100%" stop-color="#130b18"/>
   </linearGradient>
   <linearGradient id="tbIn" x1="0" y1="0" x2="0" y2="1">
@@ -9,6 +9,6 @@
     <stop offset="100%" stop-color="#100914"/>
   </linearGradient>
 </defs>
-  <rect width="2" height="26" fill="url(#tbAct)"/>
+  <rect width="2" height="30" fill="url(#tbAct)"/>
   <rect width="2" height="1" fill="#ff85b8" fill-opacity="0.28"/>
 </svg>
