@@ -530,10 +530,12 @@ class SakuraHUD(Gtk.Window):
         cr.set_source_rgba(*rgba)
         cr.move_to(x, y)
         PangoCairo.show_layout(cr, layout)
+        cr.new_path()
 
     def draw_gauge(self, cr, cx, cy, r, pct, col_a, col_b, title, center_txt, sub_txt):
         cr.set_line_width(6.0)
         cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.new_sub_path()
         cr.arc(cx, cy, r, 0, math.tau)
         cr.set_source_rgba(1.0, 1.0, 1.0, 0.08)
         cr.stroke()
@@ -543,6 +545,7 @@ class SakuraHUD(Gtk.Window):
         grad = cairo.LinearGradient(cx - r, cy - r, cx + r, cy + r)
         grad.add_color_stop_rgba(0, *col_a)
         grad.add_color_stop_rgba(1, *col_b)
+        cr.new_sub_path()
         cr.arc(cx, cy, r, start_a, start_a + frac * math.tau)
         cr.set_source(grad)
         cr.stroke()
@@ -608,7 +611,7 @@ class SakuraHUD(Gtk.Window):
         cr.set_source_rgba(1.0, 0.52, 0.72, 0.10)
         cr.fill()
         self.draw_text(cr, self.stats.media_str, 26, 215, "Poppins Medium 8.5", (1.0, 0.84, 0.92, 0.90), max_w=self.W - 52, align=Pango.Alignment.CENTER)
-        self.draw_text(cr, "made by mudmini009", self.W - 96, self.H - 12, "Poppins 6.2", (1.0, 0.78, 0.90, 0.13))
+        self.draw_text(cr, "made by mudmini009", self.W - 104, self.H - 14, "Poppins 6.2", (1.0, 0.78, 0.90, 0.13))
         return False
 
 
