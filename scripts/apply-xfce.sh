@@ -30,9 +30,17 @@ xfconf-query -c xsettings -p /Gtk/MonospaceFontName -n -t string -s "JetBrainsMo
 xfconf-query -c xsettings -p /Gtk/DecorationLayout -n -t string -s "menu:minimize,maximize,close" 2>/dev/null || \
   xfconf-query -c xsettings -p /Gtk/DecorationLayout -s "menu:minimize,maximize,close"
 
-# 2. XFWM4 Midnight-Sakura Window Theme & Disable Built-in Compositor (picom handles compositing)
+# 2. XFWM4 Midnight-Sakura Window Theme & Hover-Focus Default (Disable Built-in Compositor; picom handles compositing)
 xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false 2>/dev/null || \
   xfconf-query -c xfwm4 -p /general/use_compositing -s false
+xfconf-query -c xfwm4 -p /general/click_to_focus -n -t bool -s false 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/click_to_focus -s false
+xfconf-query -c xfwm4 -p /general/focus_delay -n -t int -s 250 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/focus_delay -s 250
+xfconf-query -c xfwm4 -p /general/raise_on_focus -n -t bool -s false 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/raise_on_focus -s false
+xfconf-query -c xfwm4 -p /general/raise_on_click -n -t bool -s true 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/raise_on_click -s true
 xfconf-query -c xfwm4 -p /general/theme -n -t string -s "Midnight-Sakura" 2>/dev/null || \
   xfconf-query -c xfwm4 -p /general/theme -s "Midnight-Sakura"
 xfconf-query -c xfwm4 -p /general/title_font -n -t string -s "Poppins SemiBold 9" 2>/dev/null || \
@@ -50,10 +58,10 @@ xfconf-query -c xfwm4 -p /general/workspace_count -n -t int -s 4 2>/dev/null || 
 xfconf-query -c xfwm4 -p /general/workspace_names -n -t string -s "一" -t string -s "二" -t string -s "三" -t string -s "四" -a 2>/dev/null || \
   xfconf-query -c xfwm4 -p /general/workspace_names -t string -s "一" -t string -s "二" -t string -s "三" -t string -s "四" -a
 
-# 3. Notifications, Thunar & Desktop Icons
-xfconf-query -c xfce4-notifyd -p /theme -n -t string -s "Default" 2>/dev/null || xfconf-query -c xfce4-notifyd -p /theme -s "Default"
+# 3. Notifications (Midnight-Sakura theme for Volume/Brightness/Toasts), Thunar & Desktop Icons
+xfconf-query -c xfce4-notifyd -p /theme -n -t string -s "Midnight-Sakura" 2>/dev/null || xfconf-query -c xfce4-notifyd -p /theme -s "Midnight-Sakura"
 xfconf-query -c xfce4-notifyd -p /do-fadeout -n -t bool -s true 2>/dev/null || xfconf-query -c xfce4-notifyd -p /do-fadeout -s true
-xfconf-query -c xfce4-notifyd -p /initial-opacity -n -t double -s 0.94 2>/dev/null || xfconf-query -c xfce4-notifyd -p /initial-opacity -s 0.94
+xfconf-query -c xfce4-notifyd -p /initial-opacity -n -t double -s 0.96 2>/dev/null || xfconf-query -c xfce4-notifyd -p /initial-opacity -s 0.96
 xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -n -t uint -s 40 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -s 40
 xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-filesystem -n -t bool -s false 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-filesystem -s false
 xfconf-query -c thunar -p /misc-full-path-in-title -n -t bool -s true 2>/dev/null || xfconf-query -c thunar -p /misc-full-path-in-title -s true

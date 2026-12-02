@@ -578,7 +578,7 @@ class SakuraHUD(Gtk.Window):
         self.set_keep_below(True)
         self.set_accept_focus(False)
         self.set_focus_on_map(False)
-        self.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+        self.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
         self.stick()
         self.set_app_paintable(True)
 
@@ -592,7 +592,22 @@ class SakuraHUD(Gtk.Window):
 
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
         self.connect("draw", self.on_draw)
+        self.connect("map-event", self._on_map_lower)
         self.connect("button-press-event", self.on_click)
+
+    def _enforce_desktop_layer(self):
+        self.set_keep_below(True)
+        self.stick()
+        gw = self.get_window()
+        if gw:
+            gw.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
+            gw.lower()
+        return False
+
+    def _on_map_lower(self, *_args):
+        self._enforce_desktop_layer()
+        GLib.timeout_add(90, self._enforce_desktop_layer)
+        return False
 
     def reposition(self):
         disp = Gdk.Display.get_default()
@@ -766,8 +781,8 @@ class SakuraHUDManager:
         for c in self.cards:
             c.reposition()
             c.show_all()
-            if c.get_window():
-                c.get_window().lower()
+            c._enforce_desktop_layer()
+            GLib.timeout_add(90, c._enforce_desktop_layer)
             c.queue_draw()
         if self._timer_id is None:
             self._timer_id = GLib.timeout_add(1000, self.on_timer)

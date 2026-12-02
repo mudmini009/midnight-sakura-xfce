@@ -1,0 +1,63 @@
+/* Midnight Sakura — xfce4-notifyd theme (Volume, Brightness & Desktop Toasts) */
+
+#XfceNotifyWindow {
+    background-color: rgba(13, 9, 17, 0.94);
+    color: #f4eef2;
+    border: 1px solid rgba(255, 133, 184, 0.34);
+    border-radius: 14px;
+    padding: 6px;
+}
+
+#XfceNotifyWindow:hover {
+    border-color: rgba(255, 133, 184, 0.58);
+}
+
+#XfceNotifyWindow label,
+#XfceNotifyWindow image {
+    color: #f4eef2;
+}
+
+#XfceNotifyWindow label#summary {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+#XfceNotifyWindow label#body {
+    color: #c6b8c9;
+}
+
+#XfceNotifyWindow button {
+    background-image: none;
+    background-color: #150f1c;
+    color: #f4eef2;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+}
+
+#XfceNotifyWindow button:hover {
+    background-color: rgba(255, 133, 184, 0.18);
+    border-color: rgba(255, 133, 184, 0.45);
+}
+
+#XfceNotifyWindow progressbar {
+    min-height: 7px;
+    border-radius: 99px;
+}
+
+#XfceNotifyWindow progressbar trough {
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: none;
+    border-radius: 99px;
+    min-height: 7px;
+    padding: 0;
+}
+
+#XfceNotifyWindow progressbar progress {
+    background-image: none;
+    background-color: #ff85b8;
+    border: none;
+    border-radius: 99px;
+    min-height: 7px;
+    box-shadow: none;
+}

@@ -455,8 +455,18 @@ static GdkFilterReturn on_x11_event(GdkXEvent *gxev, GdkEvent *gev, gpointer dat
                 close_switcher(TRUE);
                 return GDK_FILTER_REMOVE;
             }
-            if (kc == kc_tab || is_ltab || kc == kc_right || kc == kc_left) {
-                gboolean rev = shift || is_ltab || kc == kc_left;
+            if (kc == kc_left) {
+                if (sel_idx > 0) sel_idx--;
+                gtk_widget_queue_draw(g_win);
+                return GDK_FILTER_REMOVE;
+            }
+            if (kc == kc_right) {
+                if (sel_idx + 1 < item_count) sel_idx++;
+                gtk_widget_queue_draw(g_win);
+                return GDK_FILTER_REMOVE;
+            }
+            if (kc == kc_tab || is_ltab) {
+                gboolean rev = shift || is_ltab;
                 sel_idx = (sel_idx + (rev ? -1 : 1) + item_count) % item_count;
                 gtk_widget_queue_draw(g_win);
                 return GDK_FILTER_REMOVE;

@@ -32,8 +32,8 @@
 
 If you want a modern, animated **Linux anime desktop** that feels far snappier than Windows 11 or heavy desktop environments without burning your eyes in dark rooms:
 
-- **🌙 Dark-Room Friendly Plum & Sakura Palette:** Deep frosted plum glass (`#140b16`) accented by soft sakura pink (`#ff85b8`) and twilight lavender (`#c49bff`) with zero harsh white glare.
-- **🪟 Native `picom v12.5` GLX Compositing & Blur:** Smooth spring open/close/minimize/tile window animations, `dual_kawase` frosted blur, `14px` rounded corners, and AMD/NVIDIA hybrid-GPU-safe GLX tuning.
+- **🌙 Dark-Room Friendly Plum & Sakura Palette:** Deep frosted plum glass (`#140b16`) accented by soft sakura pink (`#ff85b8`) and twilight lavender (`#c49bff`) with zero harsh white glare, plus a custom **Midnight Sakura** `xfce4-notifyd` theme for Volume/Brightness & toast popups.
+- **🪟 Native `picom v12.5` GLX Compositing & Hover-Focus Default:** Smooth spring open/close/minimize/tile window animations, `dual_kawase` frosted blur, `14px` rounded corners, and **hover/hold cursor to focus** (`click_to_focus = false`, `250ms`) enabled out of the box.
 - **🖱️ Ergonomic `34×30` Titlebar Controls & Polished Thunar:** Upgraded `Midnight-Sakura` XFWM4 SVG theme with oversized, high-contrast close/maximize/minimize pill buttons plus styled **Thunar File Manager** breadcrumbs, sidebars, settings dialogs, and frosted notifications.
 - **🖼️ Native C `Alt+Tab` Live Window Previews (`sakura-alttab`):** XComposite live window thumbnail cards cycling smoothly left-to-right across multi-monitor setups and precision touchpad gestures.
 - **⚡ Sub-5ms Unified Command Hub (`sakura-ui-daemon`):** Merges **Quick App & Action Search** + **Control Center** (`Modes`, `Sliders`, `Wallpapers`, `Shortcuts`) into one clean dark-plum surface toggled cleanly by `Super` or the single top-left lotus bar button — plus a **Dual-Monitor Desktop HUD** (CPU / RAM / GPU circular gauges + MPRIS media control).
