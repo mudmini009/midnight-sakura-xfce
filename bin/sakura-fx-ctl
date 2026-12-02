@@ -17,10 +17,20 @@ ui_running() {
 
 ensure_petals_daemon() {
   if ! pgrep -x sakura-petals >/dev/null 2>&1; then
-    if [ -n "${1:-}" ]; then
-      nohup "$HOME/.local/bin/sakura-petals" "$1" >/dev/null 2>&1 &
+    local arg="${1:-}"
+    if command -v systemd-run >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
+      systemctl --user reset-failed sakura-petals.service 2>/dev/null || true
+      if [ -n "$arg" ]; then
+        systemd-run --user --unit=sakura-petals --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-petals" "$arg" >/dev/null 2>&1
+      else
+        systemd-run --user --unit=sakura-petals --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-petals" >/dev/null 2>&1
+      fi
     else
-      nohup "$HOME/.local/bin/sakura-petals" >/dev/null 2>&1 &
+      if [ -n "$arg" ]; then
+        nohup "$HOME/.local/bin/sakura-petals" "$arg" >/dev/null 2>&1 &
+      else
+        nohup "$HOME/.local/bin/sakura-petals" >/dev/null 2>&1 &
+      fi
     fi
     for _ in 1 2 3 4 5 6 7 8 9 10; do
       [ -f "$STATE_DIR/petals_state" ] && break
@@ -48,7 +58,12 @@ set_petals_mode() {
 
 start_ui() {
   if ! ui_running; then
-    nohup "$HOME/.local/bin/sakura-ui-daemon" "${1:-}" >/dev/null 2>&1 &
+    if command -v systemd-run >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
+      systemctl --user reset-failed sakura-ui.service 2>/dev/null || true
+      systemd-run --user --unit=sakura-ui --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-ui-daemon" "${1:-}" >/dev/null 2>&1
+    else
+      nohup "$HOME/.local/bin/sakura-ui-daemon" "${1:-}" >/dev/null 2>&1 &
+    fi
   fi
 }
 
@@ -68,7 +83,12 @@ stop_hud() {
 
 start_alttab() {
   if ! pgrep -x sakura-alttab >/dev/null 2>&1; then
-    nohup "$HOME/.local/bin/sakura-alttab" >/dev/null 2>&1 &
+    if command -v systemd-run >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
+      systemctl --user reset-failed sakura-alttab.service 2>/dev/null || true
+      systemd-run --user --unit=sakura-alttab --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-alttab" >/dev/null 2>&1
+    else
+      nohup "$HOME/.local/bin/sakura-alttab" >/dev/null 2>&1 &
+    fi
   fi
 }
 
