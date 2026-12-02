@@ -3,12 +3,13 @@
 set -euo pipefail
 
 echo "Stopping Midnight Sakura daemons..."
-systemctl --user stop sakura-ui.service sakura-hud.service sakura-petals.service sakura-alttab.service 2>/dev/null || true
-pkill -f "[s]akura-ui-daemon" 2>/dev/null || true
+systemctl --user stop sakura-ui.service sakura-hud.service sakura-petals.service sakura-alttab.service sakura-picom.service 2>/dev/null || true
+pkill -u "$USER" -f '^/usr/bin/python3 .*/sakura-ui-daemon' 2>/dev/null || true
 pkill -x sakura-alttab 2>/dev/null || true
 pkill -x sakura-petals 2>/dev/null || true
 pkill -x picom 2>/dev/null || true
 
+rm -f "$HOME/.config/fontconfig/conf.d/10-midnight-sakura-emoji.conf"
 rm -f "$HOME/.config/autostart/"{picom.desktop,sakura-ui.desktop,sakura-hud.desktop,sakura-alttab.desktop,sakura-petals.desktop}
 rm -f "$HOME/.local/share/applications/"{sakura-launcher.desktop,sakura-fx-toggle.desktop,btop.desktop,kitty.desktop}
 rm -f "$HOME/.local/bin/"{sakura-petals,sakura-petals.c,sakura-alttab,sakura-alttab.c,sakura-toggle,sakura-toggle.c,sakura-ui-daemon,sakura-hud,sakura-launcher,sakura-control,sakura-fx-ctl,sakura-showcase}

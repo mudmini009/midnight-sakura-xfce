@@ -36,7 +36,8 @@ If you want a modern, animated **Linux anime desktop** that feels far snappier t
 - **🪟 Native `picom v12.5` GLX Compositing & Blur:** Smooth spring open/close/minimize/tile window animations, `dual_kawase` frosted blur, `14px` rounded corners, and AMD/NVIDIA hybrid-GPU-safe GLX tuning.
 - **🖱️ Ergonomic `34×30` Titlebar Controls & Polished Thunar:** Upgraded `Midnight-Sakura` XFWM4 SVG theme with oversized, high-contrast close/maximize/minimize pill buttons plus styled **Thunar File Manager** breadcrumbs, sidebars, settings dialogs, and frosted notifications.
 - **🖼️ Native C `Alt+Tab` Live Window Previews (`sakura-alttab`):** XComposite live window thumbnail cards cycling smoothly left-to-right across multi-monitor setups and precision touchpad gestures.
-- **⚡ Sub-5ms Resident UI Daemon (`sakura-ui-daemon`):** Hosts the **Quick App Launcher** (`Super+Space`), **Control Center** (`Super+A`), and **Dual-Monitor Desktop Anime HUD** (CPU / RAM / GPU circular gauges + MPRIS media control) in one lightweight process.
+- **⚡ Sub-5ms Unified Command Hub (`sakura-ui-daemon`):** Merges **Quick App & Action Search** + **Control Center** (`Modes`, `Sliders`, `Wallpapers`, `Shortcuts`) into one frosted glass hub toggled instantly by `Super`, `Super+Space`, or `Super+A` — plus a **Dual-Monitor Desktop Anime HUD** (CPU / RAM / GPU circular gauges + MPRIS media control).
+- **🎨 Full Color Emoji & Bottom Slide-Up Dock:** Enforces **Google Noto Color Emoji** over monochrome Xubuntu fallback symbols cleanly in Fontconfig, paired with a rounded floating slide-up **Docklike** bar with clear pink/lavender running app indicators.
 - **🌸 Zero-Lag Falling Sakura Petals (`sakura-petals`):** Click-through C/Cairo cherry blossoms across all monitors that pause automatically in fullscreen apps and hide safely if compositing stops.
 - **💡 Real Hardware Backlight & Flameshot Default:** Control Center drives real laptop panel brightness (sysfs / `xfpm-power-backlight-helper`) alongside **Flameshot** (`Super+Shift+S` / `Print`).
 - **🧰 Modern Linux CLI & Kitty Terminal Auto-Installed:** Automatically provisions **Kitty** (`>=0.37` with clipboard copy-on-select, cursor trails, and powerline tabs), **Fastfetch**, **Starship**, **btop++**, **cava**, **eza**, **bat**, and **fzf**.
@@ -60,8 +61,7 @@ Switch instantaneously from **Control Center (`Super+A`)** or CLI (`sakura-fx-ct
 
 | Shortcut / Command | Action |
 |---|---|
-| `Super + Space` | Toggle **Quick App Launcher** (press again or `Esc` to close; supports `=2+2` math & `>cmd`) |
-| `Super + A` | Toggle **Control Center** (modes, audio volume, hardware backlight, blur, Kitty opacity, wallpapers) |
+| `Super` / `Super + Space` / `Super + A` | Toggle **Unified Midnight Sakura Hub** (App/mode search, `=2+2` math, `>cmd`, sliders, wallpapers & tools) |
 | `Alt + Tab` / `Alt + Shift + Tab` | **Live Window Thumbnail Switcher** (left-to-right card cycling) |
 | `Super + Shift + S` / `Print` | **Flameshot** interactive screenshot & annotation (`flameshot gui`) |
 | `Super + T` / `Ctrl + Alt + T` | Open **Kitty** terminal (keeps Xubuntu's native `Super+T` terminal shortcut) |

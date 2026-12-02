@@ -61,7 +61,7 @@ if [ "$SKIP_APT" = false ]; then
   PKGS=(
     curl git unzip xz-utils ca-certificates
     gcc g++ make cmake meson ninja-build pkg-config
-    papirus-icon-theme cava flameshot imagemagick xclip wmctrl xfce4-power-manager
+    papirus-icon-theme fonts-noto-color-emoji cava flameshot imagemagick xclip wmctrl xfce4-power-manager
     python3-gi python3-gi-cairo python3-cairo python3-pil
     libgtk-3-dev libcairo2-dev libx11-dev libxext-dev
     libwnck-3-dev libxcomposite-dev
@@ -89,8 +89,8 @@ mkdir -p "$HOME/.local/bin" "$HOME/.local/opt" "$HOME/.local/share/fonts" \
 DL_TMP="$(mktemp -d)"
 trap 'rm -rf "$DL_TMP"' EXIT
 
-# 3. Install Fonts (JetBrainsMono Nerd Font + Poppins)
-echo "[3/8] Installing JetBrainsMono Nerd Font & Poppins..."
+# 3. Install Fonts (JetBrainsMono Nerd Font + Poppins + Google Noto Color Emoji)
+echo "[3/8] Installing JetBrainsMono Nerd Font, Poppins & Noto Color Emoji..."
 if ! fc-list : family | grep -qi "JetBrainsMono Nerd Font"; then
   curl -fL --retry 3 -o "$DL_TMP/JetBrainsMono.tar.xz" \
     "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz"
@@ -103,6 +103,12 @@ for weight in Regular Medium SemiBold Bold; do
       "https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-${weight}.ttf" || true
   fi
 done
+if ! fc-list : family | grep -qi "Noto Color Emoji"; then
+  curl -fL --retry 3 -o "$HOME/.local/share/fonts/NotoColorEmoji.ttf" \
+    "https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf" || true
+fi
+mkdir -p "$HOME/.config/fontconfig/conf.d"
+cp -f "$REPO_ROOT/config/fontconfig/conf.d/10-midnight-sakura-emoji.conf" "$HOME/.config/fontconfig/conf.d/10-midnight-sakura-emoji.conf"
 fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
 
 # 4. Install Kitty automatically if missing or older than 0.37 (needed for clipboard + cursor_trail!)
@@ -412,7 +418,7 @@ fi
 
 echo "============================================================"
 echo "  Midnight Sakura installed! Open Kitty to see fastfetch & prompt."
-echo "  Shortcuts: Super+Space (Launcher) | Super+A (Control Center)"
-echo "             Super+Shift+S / Print (Flameshot) | Alt+Tab (Previews)"
+echo "  Shortcuts: Super / Super+Space / Super+A (Unified Hub)"
+echo "             Super+Shift+S / Print (Flameshot) | Alt+Tab (Previews) | Super+T (Kitty)"
 echo "  Modes:     sakura-fx-ctl {full|chill|petals-above|perf}"
 echo "============================================================"

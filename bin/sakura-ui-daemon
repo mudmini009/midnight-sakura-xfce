@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """
-sakura-ui-daemon — Resident Midnight Sakura UI Host (HUD + Instant Launcher + Control Center)
+sakura-ui-daemon — Resident Midnight Sakura UI Host (Unified Command Hub + Dual-Monitor HUD)
 Serves <5ms show/hide toggles over $XDG_RUNTIME_DIR/sakura-ui.sock while sharing one GTK3 runtime.
 """
 import gi
@@ -42,6 +42,7 @@ PINNED_IDS = [
     "brave-browser.desktop",
     "discord.desktop",
     "xfce4-file-manager.desktop",
+    "nvim.desktop",
     "btop.desktop",
     "flameshot.desktop",
     "org.flameshot.Flameshot.desktop",
@@ -57,8 +58,8 @@ window.sakura-modal {
 .header-box {
   background: linear-gradient(135deg, rgba(255, 133, 184, 0.16), rgba(196, 155, 255, 0.12));
   border-radius: 14px;
-  padding: 10px 13px;
-  border: 1px solid rgba(255, 133, 184, 0.22);
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 133, 184, 0.24);
 }
 .header-title {
   color: #ffd6ea;
@@ -69,23 +70,23 @@ window.sakura-modal {
 .header-sub {
   color: #bfa0bb;
   font-family: "Poppins";
-  font-size: 10px;
+  font-size: 9.5px;
 }
 .section-lbl {
   color: #f5a9d0;
   font-family: "Poppins";
   font-weight: 700;
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.6px;
 }
 entry.sakura-search {
   background-color: rgba(28, 16, 35, 0.96);
   color: #ffeaf4;
-  border: 1.4px solid rgba(255, 133, 184, 0.42);
+  border: 1.4px solid rgba(255, 133, 184, 0.44);
   border-radius: 13px;
-  padding: 10px 14px;
+  padding: 9px 13px;
   font-family: "Poppins";
-  font-size: 13px;
+  font-size: 12.5px;
   caret-color: #ff85b8;
 }
 scrolledwindow {
@@ -96,37 +97,37 @@ list {
   background-color: transparent;
 }
 row {
-  border-radius: 12px;
-  padding: 7px 10px;
+  border-radius: 11px;
+  padding: 6px 9px;
   margin: 2px 0px;
   background-color: transparent;
 }
+row:selected {
+  background-color: rgba(255, 133, 184, 0.22);
+  border: 1px solid rgba(255, 133, 184, 0.45);
+}
 row:hover {
   background-color: rgba(255, 133, 184, 0.12);
-}
-row:selected {
-  background: linear-gradient(90deg, rgba(255, 133, 184, 0.26), rgba(196, 155, 255, 0.18));
-  border: 1px solid rgba(255, 133, 184, 0.36);
 }
 .app-name {
   color: #ffeaf4;
   font-family: "Poppins";
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .app-desc {
-  color: #ac8ba8;
+  color: #b795b0;
   font-family: "Poppins";
-  font-size: 10px;
+  font-size: 9.5px;
 }
 button.quick-chip, button.act-btn {
   background-color: rgba(255, 133, 184, 0.11);
   color: #ffd6ea;
   border: 1px solid rgba(255, 133, 184, 0.25);
   border-radius: 10px;
-  padding: 6px 6px;
+  padding: 6px 8px;
   font-family: "Poppins";
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
 }
 button.quick-chip:hover, button.act-btn:hover {
@@ -141,10 +142,10 @@ button.mode-btn {
   color: #f3dce9;
   border: 1px solid rgba(255, 133, 184, 0.22);
   border-radius: 12px;
-  padding: 8px 10px;
+  padding: 7px 9px;
   font-family: "Poppins";
   font-weight: 600;
-  font-size: 11px;
+  font-size: 10.5px;
 }
 button.mode-btn:hover {
   background-color: rgba(255, 133, 184, 0.22);
@@ -158,45 +159,45 @@ button.mode-btn.active {
   color: #fff0f7;
   font-family: "Poppins";
   font-weight: 700;
-  font-size: 10.5px;
+  font-size: 10px;
 }
 .mode-sub {
   color: #c8a8bd;
   font-family: "Poppins";
-  font-size: 8.5px;
+  font-size: 8px;
 }
 .subtle-mark {
-  color: rgba(255, 200, 228, 0.16);
+  color: rgba(255, 200, 228, 0.15);
   font-family: "Poppins";
   font-size: 7.5px;
 }
-.slider-card, .shortcut-card {
+.slider-card, .shortcut-card, .pane-card {
   background-color: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 133, 184, 0.16);
   border-radius: 13px;
-  padding: 8px 12px;
+  padding: 8px 11px;
 }
 .slider-lbl {
   color: #f6e4ef;
   font-family: "Poppins";
   font-weight: 600;
-  font-size: 10.5px;
+  font-size: 10px;
 }
 .slider-val {
   color: #ffb3d9;
   font-family: "JetBrainsMono Nerd Font";
-  font-size: 10px;
+  font-size: 9.5px;
 }
 .kbd-key {
   color: #ffb3d9;
   font-family: "JetBrainsMono Nerd Font";
   font-weight: 700;
-  font-size: 10px;
+  font-size: 9.5px;
 }
 .kbd-desc {
   color: #e6cedc;
   font-family: "Poppins";
-  font-size: 10px;
+  font-size: 9.5px;
 }
 scale trough {
   background-color: rgba(255, 255, 255, 0.10);
@@ -218,7 +219,7 @@ scale slider {
 button.wall-btn {
   background-color: rgba(255, 255, 255, 0.03);
   border: 1.5px solid rgba(255, 133, 184, 0.20);
-  border-radius: 12px;
+  border-radius: 11px;
   padding: 4px;
 }
 button.wall-btn:hover {
@@ -232,7 +233,7 @@ button.wall-btn.active {
 .wall-lbl {
   color: #e8cfdf;
   font-family: "Poppins";
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
 }
 """
@@ -292,7 +293,7 @@ def load_circular_pixbuf(size=40):
     return Gdk.pixbuf_get_from_surface(out, 0, 0, size, size)
 
 
-def load_cached_thumb(path, w=114, h=62):
+def load_cached_thumb(path, w=104, h=56):
     os.makedirs(CACHE_THUMBS, exist_ok=True)
     cached = os.path.join(CACHE_THUMBS, os.path.basename(path) + ".png")
     try:
@@ -483,10 +484,8 @@ class SakuraHUD(Gtk.Window):
         geom = disp.get_monitor(idx).get_geometry()
         if n > 1:
             if idx == 0:
-                # Primary monitor empty bottom-left sky (avoids panel, desktop icons & Control Center)
                 self.move(geom.x + 26, geom.y + geom.height - self.H - 38)
             else:
-                # Secondary monitor empty top-left sky
                 self.move(geom.x + 26, geom.y + 26)
         else:
             self.move(geom.x + geom.width - self.W - 26, geom.y + 56)
@@ -577,6 +576,7 @@ class SakuraHUD(Gtk.Window):
         ax, ay, ar = 52, 48, 31
         pulse = 0.5 + 0.5 * math.sin(self.stats.phase)
         cr.save()
+        cr.new_sub_path()
         cr.arc(ax, ay, ar + 3.0, 0, math.tau)
         ring = cairo.LinearGradient(ax - ar, ay - ar, ax + ar, ay + ar)
         ring.add_color_stop_rgba(0, 1.0, 0.52, 0.72, 0.60 + 0.25 * pulse)
@@ -689,9 +689,12 @@ class SakuraHUDManager:
         return True
 
 
-class SakuraLauncher(Gtk.Window):
+class SakuraHub(Gtk.Window):
+    """Unified Midnight Sakura Command Hub: App Launcher + Live Control Center in one glass popup."""
+    W, H = 840, 540
+
     def __init__(self, daemon):
-        super().__init__(title="Sakura Launcher")
+        super().__init__(title="Midnight Sakura Hub")
         self.daemon = daemon
         self.set_wmclass("sakura-launcher", "Sakura-launcher")
         self.get_style_context().add_class("sakura-modal")
@@ -700,8 +703,8 @@ class SakuraLauncher(Gtk.Window):
         self.set_skip_taskbar_hint(True)
         self.set_keep_above(True)
         self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
-        self.set_default_size(560, 490)
-        self.set_size_request(560, 490)
+        self.set_default_size(self.W, self.H)
+        self.set_size_request(self.W, self.H)
 
         vis = self.get_screen().get_rgba_visual()
         if vis:
@@ -711,39 +714,96 @@ class SakuraLauncher(Gtk.Window):
         self._apps = []
         self._apps_mtime = 0.0
         self._load_apps()
+        self._blur_timer = None
+        self._op_timer = None
+        self._bright_timer = None
         self._last_show = 0.0
         self._last_hide = 0.0
+        self._syncing = False
+        self._bl_helper = "/usr/sbin/xfpm-power-backlight-helper"
+        self._has_bl_helper = os.path.exists(self._bl_helper) and shutil.which("pkexec") is not None
+        self._reset_gamma_once = False
+
+        self.bl_dir = None
+        self.bl_max = 100
+        for d in sorted(glob.glob("/sys/class/backlight/*")):
+            if os.path.exists(os.path.join(d, "brightness")):
+                self.bl_dir = d
+                break
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        root.set_margin_top(16)
-        root.set_margin_bottom(14)
-        root.set_margin_start(16)
-        root.set_margin_end(16)
+        root.set_margin_top(14)
+        root.set_margin_bottom(10)
+        root.set_margin_start(15)
+        root.set_margin_end(15)
         self.add(root)
 
-        hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        # Header
+        hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=11)
         hdr.get_style_context().add_class("header-box")
-        av = load_circular_pixbuf(40)
+        av = load_circular_pixbuf(38)
         if av:
             hdr.pack_start(Gtk.Image.new_from_pixbuf(av), False, False, 0)
-        tbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        t1 = Gtk.Label(label="🌸  Midnight Sakura Launcher")
+        hb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+        t1 = Gtk.Label(label="🌸  Midnight Sakura Hub")
         t1.set_xalign(0.0)
         t1.get_style_context().add_class("header-title")
-        t2 = Gtk.Label(label="Super+Space to toggle  ·  '=2+2' math  ·  '>cmd' shell")
+        t2 = Gtk.Label(label="Super / Super+Space / Super+A to toggle  ·  Search apps, modes, '=2+2' math, or '>cmd'")
         t2.set_xalign(0.0)
         t2.get_style_context().add_class("header-sub")
-        tbox.pack_start(t1, False, False, 0)
-        tbox.pack_start(t2, False, False, 0)
-        hdr.pack_start(tbox, True, True, 0)
+        hb.pack_start(t1, False, False, 0)
+        hb.pack_start(t2, False, False, 0)
+        hdr.pack_start(hb, True, True, 0)
+
+        self.kbd_btn = Gtk.Button(label="⌨️ Shortcuts")
+        self.kbd_btn.get_style_context().add_class("act-btn")
+        self.kbd_btn.connect("clicked", self.on_toggle_shortcuts)
+        hdr.pack_end(self.kbd_btn, False, False, 0)
         root.pack_start(hdr, False, False, 0)
 
+        # Collapsible Shortcuts Reference Drawer
+        self.kbd_revealer = Gtk.Revealer()
+        self.kbd_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
+        self.kbd_revealer.set_transition_duration(160)
+        kcard = Gtk.Grid(column_spacing=12, row_spacing=4)
+        kcard.get_style_context().add_class("shortcut-card")
+        shortcuts = [
+            ("Super / Super+Space / Super+A", "Toggle Unified Hub"),
+            ("Alt+Tab", "Live Window Previews"),
+            ("Super+Shift+S / Print", "Flameshot Snip"),
+            ("Super+T / Ctrl+Alt+T", "Kitty Terminal"),
+            ("Super+Arrows", "Snap / Tile Window"),
+            ("Ctrl+Alt+Left/Right", "Switch Workspaces"),
+        ]
+        for idx, (k, d) in enumerate(shortcuts):
+            r, c = divmod(idx, 2)
+            kl = Gtk.Label(label=k)
+            kl.set_xalign(0.0)
+            kl.get_style_context().add_class("kbd-key")
+            dl = Gtk.Label(label=d)
+            dl.set_xalign(0.0)
+            dl.get_style_context().add_class("kbd-desc")
+            kcard.attach(kl, c * 2, r, 1, 1)
+            kcard.attach(dl, c * 2 + 1, r, 1, 1)
+        self.kbd_revealer.add(kcard)
+        root.pack_start(self.kbd_revealer, False, False, 0)
+
+        # Two Balanced Columns: Left = Launcher/Command Search, Right = Controls/Modes/Wallpapers
+        cols = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        cols.set_homogeneous(False)
+        root.pack_start(cols, True, True, 0)
+
+        # --- LEFT PANE: App & Command Search ---
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        left.set_size_request(368, -1)
+        cols.pack_start(left, True, True, 0)
+
         self.entry = Gtk.Entry()
-        self.entry.set_placeholder_text("Search apps, '=expr' for math, or '>cmd'…")
+        self.entry.set_placeholder_text("Search apps, 'perf', 'blur', '=2+2', or '>cmd'…")
         self.entry.get_style_context().add_class("sakura-search")
         self.entry.connect("changed", lambda e: self.populate(e.get_text()))
         self.entry.connect("activate", lambda _e: self.launch_row(self.listbox.get_selected_row()))
-        root.pack_start(self.entry, False, False, 0)
+        left.pack_start(self.entry, False, False, 0)
 
         self.sc = Gtk.ScrolledWindow()
         self.sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -751,27 +811,137 @@ class SakuraLauncher(Gtk.Window):
         self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.listbox.connect("row-activated", lambda _lb, row: self.launch_row(row))
         self.sc.add(self.listbox)
-        root.pack_start(self.sc, True, True, 0)
+        left.pack_start(self.sc, True, True, 0)
 
-        chips = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        chips.set_homogeneous(True)
-        for label, cmd in [
-            ("📸 Capture", "flameshot gui"),
-            ("🎛️ Control", "sakura-control"),
-            ("🌸 Petals", "sakura-fx-ctl petals"),
-            ("⚡ Perf Mode", "sakura-fx-ctl perf"),
-            ("🔒 Lock", "xflock4"),
+        # --- RIGHT PANE: Visual Modes, Sliders, Wallpapers & Quick Actions ---
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        right.set_size_request(424, -1)
+        cols.pack_start(right, False, False, 0)
+
+        l_mode = Gtk.Label(label="VISUAL & PERFORMANCE MODE")
+        l_mode.set_xalign(0.0)
+        l_mode.get_style_context().add_class("section-lbl")
+        right.pack_start(l_mode, False, False, 0)
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=7, column_homogeneous=True)
+        self.mode_btns = {}
+        modes = [
+            ("full", "🌸  Full Visuals", "Desktop petals + dual HUD + blur", 0, 0),
+            ("chill", "🌙  Minimal HUD", "Glass blur & HUD · pauses petals", 1, 0),
+            ("petals-above", "🌨️  Petals Overlay", "Light floating petals + HUD", 0, 1),
+            ("perf", "⚡  Performance Mode", "Pauses petals & HUD · max FPS/ROS", 1, 1),
+        ]
+        for key, title_txt, sub_txt, col, row in modes:
+            b = Gtk.Button()
+            b.get_style_context().add_class("mode-btn")
+            vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+            tl = Gtk.Label(label=title_txt)
+            tl.set_xalign(0.0)
+            tl.get_style_context().add_class("mode-title")
+            sl = Gtk.Label(label=sub_txt)
+            sl.set_xalign(0.0)
+            sl.get_style_context().add_class("mode-sub")
+            vb.pack_start(tl, False, False, 0)
+            vb.pack_start(sl, False, False, 0)
+            b.add(vb)
+            b.connect("clicked", self.on_mode, key)
+            grid.attach(b, col, row, 1, 1)
+            self.mode_btns[key] = b
+        right.pack_start(grid, False, False, 0)
+
+        l_tune = Gtk.Label(label="DISPLAY & GLASS TUNING")
+        l_tune.set_xalign(0.0)
+        l_tune.get_style_context().add_class("section-lbl")
+        right.pack_start(l_tune, False, False, 0)
+
+        scard = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        scard.get_style_context().add_class("slider-card")
+        self.vol_sc, self.vol_lbl = self.add_slider(scard, "🔊  Volume", 0, 100, 2, 50, "%", self.on_vol)
+        self.br_sc, self.br_lbl = self.add_slider(scard, "☀️  Backlight", 5, 100, 2, 50, "%", self.on_bright)
+        self.blur_sc, self.blur_lbl = self.add_slider(scard, "🧊  Frosted Blur", 1, 14, 1, 8, "", self.on_blur)
+        self.op_sc, self.op_lbl = self.add_slider(scard, "🪟  Kitty Opacity", 55, 100, 2, 78, "%", self.on_opacity)
+        right.pack_start(scard, False, False, 0)
+
+        l_wall = Gtk.Label(label="ANIME WALLPAPERS (ALL MONITORS)")
+        l_wall.set_xalign(0.0)
+        l_wall.get_style_context().add_class("section-lbl")
+        right.pack_start(l_wall, False, False, 0)
+
+        wbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        wbox.set_homogeneous(True)
+        candidates = [
+            ("Moonlight", os.path.expanduser("~/Pictures/wallpapers/sakura-moonlight-girl.jpg")),
+            ("Twilight", os.path.expanduser("~/Pictures/wallpapers/sakura-twilight-ambient.jpg")),
+            ("Classic", os.path.expanduser("~/Pictures/beautiful-anime-woman-cartoon-scene.jpg")),
+        ]
+        self.wall_btns = []
+        for title, path in candidates:
+            if not os.path.exists(path):
+                continue
+            b = Gtk.Button()
+            b._wall_path = path
+            b.get_style_context().add_class("wall-btn")
+            vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            pb = load_cached_thumb(path, 108, 56)
+            if pb:
+                vb.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+            lb = Gtk.Label(label=title)
+            lb.get_style_context().add_class("wall-lbl")
+            vb.pack_start(lb, False, False, 0)
+            b.add(vb)
+            b.connect("clicked", self.on_wallpaper, path, b)
+            wbox.pack_start(b, True, True, 0)
+            self.wall_btns.append(b)
+        right.pack_start(wbox, False, False, 0)
+
+        acts = Gtk.Grid(column_spacing=7, row_spacing=6, column_homogeneous=True)
+        self.dnd_btn = Gtk.Button(label="🔔  Alerts")
+        self.dnd_btn.get_style_context().add_class("act-btn")
+        self.dnd_btn.connect("clicked", self.on_dnd)
+        acts.attach(self.dnd_btn, 0, 0, 1, 1)
+
+        for lbl, cmd, col, row in [
+            ("📊  btop", "$HOME/.local/bin/kitty --title btop++ $HOME/.local/bin/btop", 1, 0),
+            ("📸  Flameshot", "flameshot gui", 2, 0),
+            ("🎵  Cava", "$HOME/.local/bin/kitty --title Cava cava", 0, 1),
+            ("🔒  Lock", "xflock4", 1, 1),
+            ("⏻  Power", "xfce4-session-logout", 2, 1),
         ]:
-            b = Gtk.Button(label=label)
-            b.get_style_context().add_class("quick-chip")
-            b.connect("clicked", self.on_chip_click, cmd)
-            chips.pack_start(b, True, True, 0)
-        root.pack_start(chips, False, False, 0)
+            b = Gtk.Button(label=lbl)
+            b.get_style_context().add_class("act-btn")
+            b.connect("clicked", self.on_action, cmd)
+            acts.attach(b, col, row, 1, 1)
+        right.pack_start(acts, False, False, 0)
+
+        wm = Gtk.Label(label="made by mudmini009")
+        wm.set_xalign(1.0)
+        wm.get_style_context().add_class("subtle-mark")
+        root.pack_start(wm, False, False, 0)
 
         self.connect("draw", lambda w, cr: draw_rounded_glass(w, cr, 18.0, 0.94))
         self.connect("key-press-event", self.on_key)
         self.connect("focus-out-event", self.on_focus_out)
         self.connect("delete-event", lambda *_: (self.hide_popup(), True)[1])
+
+    def add_slider(self, parent, title, lo, hi, step, val, suffix, cb):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        lbl = Gtk.Label(label=title)
+        lbl.set_size_request(104, -1)
+        lbl.set_xalign(0.0)
+        lbl.get_style_context().add_class("slider-lbl")
+        val_lbl = Gtk.Label(label=f"{int(val)}{suffix}")
+        val_lbl.set_size_request(36, -1)
+        val_lbl.set_xalign(1.0)
+        val_lbl.get_style_context().add_class("slider-val")
+        sc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, lo, hi, step)
+        sc.set_draw_value(False)
+        sc.set_value(val)
+        sc.connect("value-changed", lambda w: (val_lbl.set_text(f"{int(w.get_value())}{suffix}"), None if self._syncing else cb(w.get_value())))
+        row.pack_start(lbl, False, False, 0)
+        row.pack_start(sc, True, True, 0)
+        row.pack_start(val_lbl, False, False, 0)
+        parent.add(row)
+        return sc, val_lbl
 
     def _apps_dir_mtime(self):
         mt = 0.0
@@ -799,390 +969,9 @@ class SakuraLauncher(Gtk.Window):
             desc = app.get_description() or app.get_executable() or ""
             self._apps.append((name, desc, app, app.get_id() or ""))
 
-    def show_popup(self):
-        self.daemon.control.hide_popup()
-        self._load_apps()
-        self.entry.set_text("")
-        self.populate("")
-        self.sc.get_vadjustment().set_value(0)
-        try:
-            disp = Gdk.Display.get_default()
-            _, px, py = disp.get_default_seat().get_pointer().get_position()
-            g = disp.get_monitor_at_point(px, py).get_geometry()
-            self.move(g.x + (g.width - 560) // 2, g.y + (g.height - 490) // 2)
-        except Exception:
-            self.set_position(Gtk.WindowPosition.CENTER)
-        self._last_show = time.monotonic()
-        self.show_all()
-        self.present_with_time(Gdk.CURRENT_TIME)
-        self.entry.grab_focus()
-
-    def hide_popup(self):
-        if self.get_visible():
-            self._last_hide = time.monotonic()
-            self.hide()
-
-    def toggle_popup(self):
-        if self.get_visible():
-            self.hide_popup()
-        elif (time.monotonic() - self._last_hide) > 0.20:
-            self.show_popup()
-
-    def on_focus_out(self, _w, _ev):
-        if (time.monotonic() - self._last_show) > 0.30:
-            self.hide_popup()
-        return False
-
-    def on_chip_click(self, _btn, cmd):
-        self.hide_popup()
-        if cmd == "sakura-control":
-            GLib.idle_add(self.daemon.control.show_popup)
-        else:
-            subprocess.Popen(["bash", "-lc", cmd], start_new_session=True)
-
-    def populate(self, query):
-        for child in self.listbox.get_children():
-            self.listbox.remove(child)
-        q = query.strip()
-        if q.startswith("="):
-            expr = q[1:].strip()
-            try:
-                allowed = set("0123456789+-*/().% ")
-                if expr and all(c in allowed for c in expr):
-                    val = eval(expr, {"__builtins__": {}}, {})
-                    self.add_special_row("🌸 Result", f"{expr} = {val}  (Enter to copy)", f"echo -n {shlex.quote(str(val))} | xclip -sel clip")
-            except Exception:
-                pass
-            self.listbox.show_all()
-            return
-        if q.startswith(">"):
-            cmd = q[1:].strip()
-            if cmd:
-                self.add_special_row(f"Run: {cmd}", "Execute shell command", cmd)
-            self.listbox.show_all()
-            return
-
-        ql = q.lower()
-        scored = []
-        for name, desc, app, app_id in self._apps:
-            nl, dl = name.lower(), desc.lower()
-            if not ql:
-                scored.append((favorite_rank(name, app_id), name, desc, app))
-            elif nl.startswith(ql):
-                scored.append(((0, 0, nl), name, desc, app))
-            elif ql in nl:
-                scored.append(((1, 0, nl), name, desc, app))
-            elif ql in dl:
-                scored.append(((2, 0, nl), name, desc, app))
-
-        scored.sort(key=lambda x: x[0])
-        for _, name, desc, app in scored[:20]:
-            row = Gtk.ListBoxRow()
-            row._app = app
-            row._cmd = None
-            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-            gicon = app.get_icon()
-            if gicon:
-                img = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.LARGE_TOOLBAR)
-                img.set_pixel_size(28)
-            else:
-                img = Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.LARGE_TOOLBAR)
-                img.set_pixel_size(28)
-            box.pack_start(img, False, False, 0)
-
-            vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-            l1 = Gtk.Label(label=name)
-            l1.set_xalign(0.0)
-            l1.get_style_context().add_class("app-name")
-            l2 = Gtk.Label(label=(desc[:62] + "…") if len(desc) > 63 else desc)
-            l2.set_xalign(0.0)
-            l2.get_style_context().add_class("app-desc")
-            vbox.pack_start(l1, False, False, 0)
-            if desc:
-                vbox.pack_start(l2, False, False, 0)
-            box.pack_start(vbox, True, True, 0)
-            row.add(box)
-            self.listbox.add(row)
-
-        self.listbox.show_all()
-        first = self.listbox.get_row_at_index(0)
-        if first:
-            self.listbox.select_row(first)
-
-    def add_special_row(self, title, sub, cmd):
-        row = Gtk.ListBoxRow()
-        row._app = None
-        row._cmd = cmd
-        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        l1 = Gtk.Label(label=title)
-        l1.set_xalign(0.0)
-        l1.get_style_context().add_class("app-name")
-        l2 = Gtk.Label(label=sub)
-        l2.set_xalign(0.0)
-        l2.get_style_context().add_class("app-desc")
-        vbox.pack_start(l1, False, False, 0)
-        vbox.pack_start(l2, False, False, 0)
-        row.add(vbox)
-        self.listbox.add(row)
-        self.listbox.select_row(row)
-
-    def launch_row(self, row):
-        if not row:
-            return
-        self.hide_popup()
-        if getattr(row, "_app", None):
-            try:
-                row._app.launch([], None)
-            except Exception:
-                pass
-        elif getattr(row, "_cmd", None):
-            subprocess.Popen(["bash", "-lc", row._cmd], start_new_session=True)
-
-    def on_key(self, _w, ev):
-        if ev.keyval == Gdk.KEY_Escape or (ev.keyval == Gdk.KEY_space and (ev.state & Gdk.ModifierType.SUPER_MASK)):
-            self.hide_popup()
-            return True
-        if ev.keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
-            cur = self.listbox.get_selected_row()
-            idx = cur.get_index() if cur else -1
-            nxt = idx + 1 if ev.keyval == Gdk.KEY_Down else max(0, idx - 1)
-            row = self.listbox.get_row_at_index(nxt)
-            if row:
-                self.listbox.select_row(row)
-                adj = self.sc.get_vadjustment()
-                alloc = row.get_allocation()
-                if alloc.y < adj.get_value():
-                    adj.set_value(alloc.y)
-                elif alloc.y + alloc.height > adj.get_value() + adj.get_page_size():
-                    adj.set_value(alloc.y + alloc.height - adj.get_page_size())
-            return True
-        return False
-
-
-class SakuraControl(Gtk.Window):
-    def __init__(self, daemon):
-        super().__init__(title="Midnight Sakura Control Center")
-        self.daemon = daemon
-        self.set_wmclass("sakura-control", "Sakura-control")
-        self.get_style_context().add_class("sakura-modal")
-        self.set_decorated(False)
-        self.set_resizable(False)
-        self.set_skip_taskbar_hint(True)
-        self.set_keep_above(True)
-        self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
-        self.set_default_size(476, 628)
-
-        vis = self.get_screen().get_rgba_visual()
-        if vis:
-            self.set_visual(vis)
-        self.set_app_paintable(True)
-
-        self._blur_timer = None
-        self._op_timer = None
-        self._bright_timer = None
-        self._last_show = 0.0
-        self._last_hide = 0.0
-        self._syncing = False
-        self._bl_helper = "/usr/sbin/xfpm-power-backlight-helper"
-        self._has_bl_helper = os.path.exists(self._bl_helper) and shutil.which("pkexec") is not None
-        self._reset_gamma_once = False
-
-        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        root.set_margin_top(14)
-        root.set_margin_bottom(14)
-        root.set_margin_start(14)
-        root.set_margin_end(14)
-        self.add(root)
-
-        hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        hdr.get_style_context().add_class("header-box")
-        av = load_circular_pixbuf(38)
-        if av:
-            hdr.pack_start(Gtk.Image.new_from_pixbuf(av), False, False, 0)
-        hb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        t1 = Gtk.Label(label="Midnight Sakura Control")
-        t1.set_xalign(0.0)
-        t1.get_style_context().add_class("header-title")
-        t2 = Gtk.Label(label="Super+A to toggle  ·  Visuals · Audio · Wallpapers")
-        t2.set_xalign(0.0)
-        t2.get_style_context().add_class("header-sub")
-        hb.pack_start(t1, False, False, 0)
-        hb.pack_start(t2, False, False, 0)
-        hdr.pack_start(hb, True, True, 0)
-
-        self.kbd_btn = Gtk.Button(label="⌨️ Keys")
-        self.kbd_btn.get_style_context().add_class("act-btn")
-        self.kbd_btn.connect("clicked", self.on_toggle_shortcuts)
-        hdr.pack_end(self.kbd_btn, False, False, 0)
-        root.pack_start(hdr, False, False, 0)
-
-        # Collapsible Shortcuts Reference Card
-        self.kbd_revealer = Gtk.Revealer()
-        self.kbd_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
-        self.kbd_revealer.set_transition_duration(180)
-        kcard = Gtk.Grid(column_spacing=10, row_spacing=4)
-        kcard.get_style_context().add_class("shortcut-card")
-        shortcuts = [
-            ("Super+Space", "App Launcher"),
-            ("Super+A", "Control Center"),
-            ("Super+Shift+S", "Flameshot Snip"),
-            ("Alt+Tab", "Live Window Preview"),
-            ("Super+T", "Kitty Terminal"),
-            ("Super+Arrows", "Snap / Tile Window"),
-        ]
-        for idx, (k, d) in enumerate(shortcuts):
-            r, c = divmod(idx, 2)
-            kl = Gtk.Label(label=k)
-            kl.set_xalign(0.0)
-            kl.get_style_context().add_class("kbd-key")
-            dl = Gtk.Label(label=d)
-            dl.set_xalign(0.0)
-            dl.get_style_context().add_class("kbd-desc")
-            kcard.attach(kl, c * 2, r, 1, 1)
-            kcard.attach(dl, c * 2 + 1, r, 1, 1)
-        self.kbd_revealer.add(kcard)
-        root.pack_start(self.kbd_revealer, False, False, 0)
-
-        # Mode Switcher
-        l_mode = Gtk.Label(label="VISUAL & PERFORMANCE MODE")
-        l_mode.set_xalign(0.0)
-        l_mode.get_style_context().add_class("section-lbl")
-        root.pack_start(l_mode, False, False, 0)
-
-        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
-        self.mode_btns = {}
-        modes = [
-            ("full", "🌸  Full Visuals", "Desktop petals + dual HUD + blur", 0, 0),
-            ("chill", "🌙  Minimal HUD", "Glass blur & HUD · pauses petals", 1, 0),
-            ("petals-above", "🌨️  Petals Overlay", "Light floating petals + HUD", 0, 1),
-            ("perf", "⚡  Performance Mode", "Pauses petals & HUD · max FPS/ROS", 1, 1),
-        ]
-        for key, title_txt, sub_txt, col, row in modes:
-            b = Gtk.Button()
-            b.get_style_context().add_class("mode-btn")
-            vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            tl = Gtk.Label(label=title_txt)
-            tl.set_xalign(0.0)
-            tl.get_style_context().add_class("mode-title")
-            sl = Gtk.Label(label=sub_txt)
-            sl.set_xalign(0.0)
-            sl.get_style_context().add_class("mode-sub")
-            vb.pack_start(tl, False, False, 0)
-            vb.pack_start(sl, False, False, 0)
-            b.add(vb)
-            b.connect("clicked", self.on_mode, key)
-            grid.attach(b, col, row, 1, 1)
-            self.mode_btns[key] = b
-        root.pack_start(grid, False, False, 0)
-
-        # Sliders
-        l_tune = Gtk.Label(label="DISPLAY & GLASS TUNING")
-        l_tune.set_xalign(0.0)
-        l_tune.get_style_context().add_class("section-lbl")
-        root.pack_start(l_tune, False, False, 0)
-
-        scard = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        scard.get_style_context().add_class("slider-card")
-        self.vol_sc, self.vol_lbl = self.add_slider(scard, "🔊  Volume", 0, 100, 2, 50, "%", self.on_vol)
-        self.br_sc, self.br_lbl = self.add_slider(scard, "☀️  Backlight", 5, 100, 2, 50, "%", self.on_bright)
-        self.blur_sc, self.blur_lbl = self.add_slider(scard, "🧊  Frosted Blur", 1, 14, 1, 8, "", self.on_blur)
-        self.op_sc, self.op_lbl = self.add_slider(scard, "🪟  Kitty Opacity", 55, 100, 2, 78, "%", self.on_opacity)
-        root.pack_start(scard, False, False, 0)
-
-        # Wallpaper Gallery (Pre-cached thumbnails -> 1ms load!)
-        l_wall = Gtk.Label(label="ANIME WALLPAPERS (ALL MONITORS)")
-        l_wall.set_xalign(0.0)
-        l_wall.get_style_context().add_class("section-lbl")
-        root.pack_start(l_wall, False, False, 0)
-
-        wbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        wbox.set_homogeneous(True)
-        candidates = [
-            ("Moonlight", os.path.expanduser("~/Pictures/wallpapers/sakura-moonlight-girl.jpg")),
-            ("Twilight", os.path.expanduser("~/Pictures/wallpapers/sakura-twilight-ambient.jpg")),
-            ("Classic", os.path.expanduser("~/Pictures/beautiful-anime-woman-cartoon-scene.jpg")),
-        ]
-        self.wall_btns = []
-        for title, path in candidates:
-            if not os.path.exists(path):
-                continue
-            b = Gtk.Button()
-            b._wall_path = path
-            b.get_style_context().add_class("wall-btn")
-            vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-            pb = load_cached_thumb(path, 114, 62)
-            if pb:
-                vb.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
-            lb = Gtk.Label(label=title)
-            lb.get_style_context().add_class("wall-lbl")
-            vb.pack_start(lb, False, False, 0)
-            b.add(vb)
-            b.connect("clicked", self.on_wallpaper, path, b)
-            wbox.pack_start(b, True, True, 0)
-            self.wall_btns.append(b)
-        root.pack_start(wbox, False, False, 0)
-
-        # 2x3 Quick Actions
-        acts = Gtk.Grid(column_spacing=8, row_spacing=7, column_homogeneous=True)
-        self.dnd_btn = Gtk.Button(label="🔔  Alerts")
-        self.dnd_btn.get_style_context().add_class("act-btn")
-        self.dnd_btn.connect("clicked", self.on_dnd)
-        acts.attach(self.dnd_btn, 0, 0, 1, 1)
-
-        for lbl, cmd, col, row in [
-            ("📊  btop", "$HOME/.local/bin/kitty --title btop++ $HOME/.local/bin/btop", 1, 0),
-            ("📸  Flameshot", "flameshot gui", 2, 0),
-            ("🎵  Cava", "$HOME/.local/bin/kitty --title Cava cava", 0, 1),
-            ("🔒  Lock", "xflock4", 1, 1),
-            ("⏻  Power", "xfce4-session-logout", 2, 1),
-        ]:
-            b = Gtk.Button(label=lbl)
-            b.get_style_context().add_class("act-btn")
-            b.connect("clicked", self.on_action, cmd)
-            acts.attach(b, col, row, 1, 1)
-        root.pack_start(acts, False, False, 0)
-
-        wm = Gtk.Label(label="made by mudmini009")
-        wm.set_xalign(1.0)
-        wm.get_style_context().add_class("subtle-mark")
-        root.pack_start(wm, False, False, 0)
-
-        self.bl_dir = None
-        self.bl_max = 100
-        for d in sorted(glob.glob("/sys/class/backlight/*")):
-            if os.path.exists(os.path.join(d, "brightness")):
-                self.bl_dir = d
-                break
-
-        self.connect("draw", lambda w, cr: draw_rounded_glass(w, cr, 18.0, 0.93))
-        self.connect("key-press-event", self.on_key)
-        self.connect("focus-out-event", self.on_focus_out)
-        self.connect("delete-event", lambda *_: (self.hide_popup(), True)[1])
-
-    def add_slider(self, parent, title, lo, hi, step, val, suffix, cb):
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        lbl = Gtk.Label(label=title)
-        lbl.set_size_request(112, -1)
-        lbl.set_xalign(0.0)
-        lbl.get_style_context().add_class("slider-lbl")
-        val_lbl = Gtk.Label(label=f"{int(val)}{suffix}")
-        val_lbl.set_size_request(38, -1)
-        val_lbl.set_xalign(1.0)
-        val_lbl.get_style_context().add_class("slider-val")
-        sc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, lo, hi, step)
-        sc.set_draw_value(False)
-        sc.set_value(val)
-        sc.connect("value-changed", lambda w: (val_lbl.set_text(f"{int(w.get_value())}{suffix}"), None if self._syncing else cb(w.get_value())))
-        row.pack_start(lbl, False, False, 0)
-        row.pack_start(sc, True, True, 0)
-        row.pack_start(val_lbl, False, False, 0)
-        parent.add(row)
-        return sc, val_lbl
-
     def sync_live_state(self):
         self._syncing = True
         try:
-            # Volume
             try:
                 out = subprocess.check_output(["pactl", "get-sink-volume", "@DEFAULT_SINK@"], text=True, stderr=subprocess.DEVNULL)
                 m = re.search(r"(\d+)%", out)
@@ -1192,7 +981,6 @@ class SakuraControl(Gtk.Window):
                     self.vol_lbl.set_text(f"{v}%")
             except Exception:
                 pass
-            # Hardware Screen Backlight (sysfs -> xfpm-power-backlight-helper -> xrandr fallback)
             try:
                 hw_read = False
                 if self.bl_dir and os.path.exists(os.path.join(self.bl_dir, "max_brightness")):
@@ -1232,7 +1020,6 @@ class SakuraControl(Gtk.Window):
                         self.br_lbl.set_text(f"{b}%")
             except Exception:
                 pass
-            # Blur & Kitty opacity
             try:
                 txt = open(os.path.expanduser("~/.config/picom/picom.conf")).read()
                 m = re.search(r"strength\s*=\s*(\d+)", txt)
@@ -1251,7 +1038,6 @@ class SakuraControl(Gtk.Window):
                     self.op_lbl.set_text(f"{op}%")
             except Exception:
                 pass
-            # Active wallpaper
             cur_w = ""
             try:
                 out = subprocess.check_output(["xfconf-query", "-c", "xfce4-desktop", "-l", "-v"], text=True, stderr=subprocess.DEVNULL)
@@ -1267,7 +1053,6 @@ class SakuraControl(Gtk.Window):
                     ctx.add_class("active")
                 else:
                     ctx.remove_class("active")
-            # DND
             dnd = self.get_dnd()
             self.dnd_btn.set_label("🔕  DND On" if dnd else "🔔  Alerts")
             if dnd:
@@ -1279,18 +1064,22 @@ class SakuraControl(Gtk.Window):
             self._syncing = False
 
     def show_popup(self):
-        self.daemon.launcher.hide_popup()
+        self._load_apps()
         self.sync_live_state()
+        self.entry.set_text("")
+        self.populate("")
+        self.sc.get_vadjustment().set_value(0)
         try:
             disp = Gdk.Display.get_default()
             _, px, py = disp.get_default_seat().get_pointer().get_position()
             g = disp.get_monitor_at_point(px, py).get_geometry()
-            self.move(g.x + g.width - 492, g.y + 46)
+            self.move(g.x + (g.width - self.W) // 2, g.y + (g.height - self.H) // 2)
         except Exception:
             self.set_position(Gtk.WindowPosition.CENTER)
         self._last_show = time.monotonic()
         self.show_all()
         self.present_with_time(Gdk.CURRENT_TIME)
+        self.entry.grab_focus()
 
     def hide_popup(self):
         if self.get_visible():
@@ -1460,9 +1249,133 @@ class SakuraControl(Gtk.Window):
         self.hide_popup()
         subprocess.Popen(["bash", "-lc", cmd], start_new_session=True)
 
+    def populate(self, query):
+        for child in self.listbox.get_children():
+            self.listbox.remove(child)
+        q = query.strip()
+        if q.startswith("="):
+            expr = q[1:].strip()
+            try:
+                allowed = set("0123456789+-*/().% ")
+                if expr and all(c in allowed for c in expr):
+                    val = eval(expr, {"__builtins__": {}}, {})
+                    self.add_special_row("🌸 Result", f"{expr} = {val}  (Enter to copy)", f"echo -n {shlex.quote(str(val))} | xclip -sel clip")
+            except Exception:
+                pass
+            self.listbox.show_all()
+            return
+        if q.startswith(">"):
+            cmd = q[1:].strip()
+            if cmd:
+                self.add_special_row(f"Run: {cmd}", "Execute shell command", cmd)
+            self.listbox.show_all()
+            return
+
+        ql = q.lower()
+        # Integrated Hub quick-mode / tool search results
+        if ql:
+            quick_actions = [
+                ("🌸 Mode: Full Visuals", "Desktop petals + dual HUD + blur", "sakura-fx-ctl full", ("full", "visual", "sakura", "mode")),
+                ("🌙 Mode: Minimal HUD", "Glass blur & HUD · pauses petals", "sakura-fx-ctl chill", ("chill", "minimal", "hud", "mode")),
+                ("🌨️ Mode: Petals Overlay", "Light petals over apps + HUD", "sakura-fx-ctl petals-above", ("petals", "overlay", "above", "mode")),
+                ("⚡ Mode: Performance", "Pauses petals & HUD · max FPS/ROS", "sakura-fx-ctl perf", ("perf", "performance", "ros", "fast", "mode")),
+                ("📸 Flameshot Capture", "Interactive region screenshot", "flameshot gui", ("screenshot", "capture", "snip", "flameshot")),
+                ("📊 btop++ Monitor", "Midnight Sakura system monitor", "$HOME/.local/bin/kitty --title btop++ $HOME/.local/bin/btop", ("btop", "cpu", "ram", "monitor")),
+                ("🎵 Cava Visualizer", "Audio spectrum in Kitty", "$HOME/.local/bin/kitty --title Cava cava", ("cava", "music", "audio", "visualizer")),
+            ]
+            for title, desc, cmd, keys in quick_actions:
+                if any(ql in k for k in keys) or ql in title.lower():
+                    self.add_special_row(title, desc, cmd)
+
+        scored = []
+        for name, desc, app, app_id in self._apps:
+            nl, dl = name.lower(), desc.lower()
+            if not ql:
+                scored.append((favorite_rank(name, app_id), name, desc, app))
+            elif nl.startswith(ql):
+                scored.append(((0, 0, nl), name, desc, app))
+            elif ql in nl:
+                scored.append(((1, 0, nl), name, desc, app))
+            elif ql in dl:
+                scored.append(((2, 0, nl), name, desc, app))
+
+        scored.sort(key=lambda x: x[0])
+        for _, name, desc, app in scored[:18]:
+            row = Gtk.ListBoxRow()
+            row._app = app
+            row._cmd = None
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            gicon = app.get_icon()
+            if gicon:
+                img = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.LARGE_TOOLBAR)
+                img.set_pixel_size(26)
+            else:
+                img = Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.LARGE_TOOLBAR)
+                img.set_pixel_size(26)
+            box.pack_start(img, False, False, 0)
+
+            vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+            l1 = Gtk.Label(label=name)
+            l1.set_xalign(0.0)
+            l1.get_style_context().add_class("app-name")
+            l2 = Gtk.Label(label=(desc[:48] + "…") if len(desc) > 49 else desc)
+            l2.set_xalign(0.0)
+            l2.get_style_context().add_class("app-desc")
+            vbox.pack_start(l1, False, False, 0)
+            if desc:
+                vbox.pack_start(l2, False, False, 0)
+            box.pack_start(vbox, True, True, 0)
+            row.add(box)
+            self.listbox.add(row)
+
+        self.listbox.show_all()
+        first = self.listbox.get_row_at_index(0)
+        if first:
+            self.listbox.select_row(first)
+
+    def add_special_row(self, title, sub, cmd):
+        row = Gtk.ListBoxRow()
+        row._app = None
+        row._cmd = cmd
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        l1 = Gtk.Label(label=title)
+        l1.set_xalign(0.0)
+        l1.get_style_context().add_class("app-name")
+        l2 = Gtk.Label(label=sub)
+        l2.set_xalign(0.0)
+        l2.get_style_context().add_class("app-desc")
+        vbox.pack_start(l1, False, False, 0)
+        vbox.pack_start(l2, False, False, 0)
+        row.add(vbox)
+        self.listbox.add(row)
+        self.listbox.select_row(row)
+
+    def launch_row(self, row):
+        if not row:
+            return
+        self.hide_popup()
+        if getattr(row, "_app", None):
+            try:
+                row._app.launch([], None)
+            except Exception:
+                pass
+        elif getattr(row, "_cmd", None):
+            subprocess.Popen(["bash", "-lc", row._cmd], start_new_session=True)
+
     def on_key(self, _w, ev):
-        if ev.keyval == Gdk.KEY_Escape or (ev.keyval == Gdk.KEY_a and (ev.state & Gdk.ModifierType.SUPER_MASK)):
+        sup = ev.state & Gdk.ModifierType.SUPER_MASK
+        ctrl = ev.state & Gdk.ModifierType.CONTROL_MASK
+        if ev.keyval == Gdk.KEY_Escape or (sup and ev.keyval in (Gdk.KEY_space, Gdk.KEY_a)) or (ctrl and ev.keyval == Gdk.KEY_Escape):
             self.hide_popup()
+            return True
+        if ev.keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
+            cur = self.listbox.get_selected_row()
+            idx = cur.get_index() if cur else -1
+            nxt = idx + 1 if ev.keyval == Gdk.KEY_Down else max(0, idx - 1)
+            row = self.listbox.get_row_at_index(nxt)
+            if row:
+                self.listbox.select_row(row)
+                self.entry.grab_focus()
             return True
         return False
 
@@ -1476,8 +1389,7 @@ class SakuraUIDaemon:
         )
 
         self.hud_mgr = SakuraHUDManager()
-        self.launcher = SakuraLauncher(self)
-        self.control = SakuraControl(self)
+        self.hub = SakuraHub(self)
 
         if start_hud:
             self.hud_mgr.show_hud()
@@ -1499,18 +1411,12 @@ class SakuraUIDaemon:
             data = conn.recv(256).decode("utf-8", errors="ignore").strip()
             conn.close()
             for cmd in data.splitlines():
-                if cmd == "toggle-launcher":
-                    self.launcher.toggle_popup()
-                elif cmd == "show-launcher":
-                    self.launcher.show_popup()
-                elif cmd == "hide-launcher":
-                    self.launcher.hide_popup()
-                elif cmd == "toggle-control":
-                    self.control.toggle_popup()
-                elif cmd == "show-control":
-                    self.control.show_popup()
-                elif cmd == "hide-control":
-                    self.control.hide_popup()
+                if cmd in ("toggle-launcher", "toggle-control", "toggle-hub"):
+                    self.hub.toggle_popup()
+                elif cmd in ("show-launcher", "show-control", "show-hub"):
+                    self.hub.show_popup()
+                elif cmd in ("hide-launcher", "hide-control", "hide-hub"):
+                    self.hub.hide_popup()
                 elif cmd == "show-hud":
                     self.hud_mgr.show_hud()
                 elif cmd == "hide-hud":
