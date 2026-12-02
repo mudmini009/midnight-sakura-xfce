@@ -3,12 +3,12 @@
   "logo": {
     "type": "kitty-direct",
     "source": "__HOME__/.local/share/sakura/assets/sakura-mascot.png",
-    "width": 28,
-    "height": 14,
+    "width": 22,
+    "height": 11,
     "padding": {
       "top": 1,
-      "left": 2,
-      "right": 3
+      "left": 1,
+      "right": 2
     }
   },
   "display": {
@@ -17,7 +17,7 @@
   "modules": [
     {
       "type": "custom",
-      "format": "\u001b[38;2;255;133;184m╭─────────── \u001b[1m✿ Midnight Sakura ✿\u001b[0;38;2;255;133;184m ───────────╮\u001b[0m"
+      "format": "\u001b[38;2;255;133;184m╭─ \u001b[1mMidnight Sakura\u001b[0;38;2;157;145;163m · Xubuntu XFCE\u001b[38;2;255;133;184m ────────────────────╮\u001b[0m"
     },
     {
       "type": "title",
@@ -84,7 +84,7 @@
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;255;133;184m╰─────────────────────────────────────────────╯\u001b[0m"
+      "format": "\u001b[38;2;122;111;130m╰───────────────────────────────────────────────╯\u001b[0m"
     },
     {
       "type": "colors",

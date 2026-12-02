@@ -41,6 +41,20 @@ xfconf-query -c xfwm4 -p /general/raise_on_focus -n -t bool -s false 2>/dev/null
   xfconf-query -c xfwm4 -p /general/raise_on_focus -s false
 xfconf-query -c xfwm4 -p /general/raise_on_click -n -t bool -s true 2>/dev/null || \
   xfconf-query -c xfwm4 -p /general/raise_on_click -s true
+xfconf-query -c xfwm4 -p /general/snap_to_border -n -t bool -s true 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/snap_to_border -s true
+xfconf-query -c xfwm4 -p /general/snap_to_windows -n -t bool -s false 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/snap_to_windows -s false
+xfconf-query -c xfwm4 -p /general/snap_width -n -t int -s 12 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/snap_width -s 12
+xfconf-query -c xfwm4 -p /general/snap_resist -n -t bool -s true 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/snap_resist -s true
+xfconf-query -c xfwm4 -p /general/wrap_windows -n -t bool -s false 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/wrap_windows -s false
+xfconf-query -c xfwm4 -p /general/wrap_workspaces -n -t bool -s false 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/wrap_workspaces -s false
+xfconf-query -c xfwm4 -p /general/tile_on_move -n -t bool -s true 2>/dev/null || \
+  xfconf-query -c xfwm4 -p /general/tile_on_move -s true
 xfconf-query -c xfwm4 -p /general/theme -n -t string -s "Midnight-Sakura" 2>/dev/null || \
   xfconf-query -c xfwm4 -p /general/theme -s "Midnight-Sakura"
 xfconf-query -c xfwm4 -p /general/title_font -n -t string -s "Poppins SemiBold 9" 2>/dev/null || \

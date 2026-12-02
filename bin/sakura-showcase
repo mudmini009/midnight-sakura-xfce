@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
+set -euo pipefail
 export DISPLAY="${DISPLAY:-:0.0}"
+
+SESS_FILE="/tmp/sakura-showcase.session"
+cat > "$SESS_FILE" << EOF
+layout tall
+launch --title "Midnight Sakura" env -u AGY_SESSION bash -i
+launch --title "btop++" "$HOME/.local/bin/btop"
+launch --title "Cava" cava
+EOF
+
 exec "$HOME/.local/bin/kitty" --title "Midnight Sakura Showcase" \
-  -o initial_window_width=1180 -o initial_window_height=700 \
-  bash -c '
-    "$HOME/.local/bin/kitty" @ set-window-title "Fastfetch · Sakura" >/dev/null 2>&1 || true
-    "$HOME/.local/bin/kitty" @ launch --location=vsplit --cwd=current "$HOME/.local/bin/btop" >/dev/null 2>&1 || true
-    "$HOME/.local/bin/kitty" @ launch --location=hsplit --cwd=current cava >/dev/null 2>&1 || true
-    clear
-    fastfetch
-    exec bash
-  '
+  -o remember_window_size=no -o initial_window_width=1280 -o initial_window_height=740 -o font_size=7.2 \
+  --session "$SESS_FILE"

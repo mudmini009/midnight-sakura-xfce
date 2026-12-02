@@ -1,7 +1,7 @@
 # Midnight Sakura — Starship Prompt
 format = """
 [╭─](bold #6e4d69)\
-[🌸 ](bold #ff85b8)\
+[✿ ](bold #ff85b8)\
 $username\
 [@](bold #c49bff)\
 $hostname\
