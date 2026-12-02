@@ -1,0 +1,15 @@
+[user]
+forceIconSize=true
+iconSize=38
+indicatorColor=#ff85b8
+inactiveColor=#7a5670
+indicatorColorFromTheme=false
+indicatorOrientation=0
+indicatorStyle=2
+inactiveIndicatorStyle=1
+noWindowsListIfSingle=true
+pinned=sakura-launcher;kitty;brave-browser;discord;xfce4-file-manager;btop;unityhub;xfce4-settings-manager;
+showPreviews=true
+showWindowCount=true
+previewScale=0.14
+previewSleep=250

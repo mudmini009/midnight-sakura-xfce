@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+export DISPLAY="${DISPLAY:-:0.0}"
+exec "$HOME/.local/bin/kitty" --title "Midnight Sakura Showcase" \
+  -o initial_window_width=1180 -o initial_window_height=700 \
+  bash -c '
+    "$HOME/.local/bin/kitty" @ set-window-title "Fastfetch · Sakura" >/dev/null 2>&1 || true
+    "$HOME/.local/bin/kitty" @ launch --location=vsplit --cwd=current "$HOME/.local/bin/btop" >/dev/null 2>&1 || true
+    "$HOME/.local/bin/kitty" @ launch --location=hsplit --cwd=current cava >/dev/null 2>&1 || true
+    clear
+    fastfetch
+    exec bash
+  '

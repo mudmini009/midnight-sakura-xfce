@@ -1,0 +1,62 @@
+# Midnight Sakura — Starship Prompt
+format = """
+[╭─](bold #6e4d69)\
+[🌸 ](bold #ff85b8)\
+$username\
+[@](bold #c49bff)\
+$hostname\
+[ ](none)\
+$directory\
+$git_branch\
+$git_status\
+$conda\
+$python\
+$cmd_duration\
+$line_break\
+[╰─](bold #6e4d69)\
+$character"""
+
+[username]
+show_always = true
+style_user = "bold #ffb3d9"
+style_root = "bold #ff5c8a"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "bold #ff85b8"
+format = "[$hostname]($style)"
+
+[directory]
+style = "bold #c49bff"
+format = "[ 󰉋 $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = " "
+style = "bold #f5a9d0"
+format = "[on $symbol$branch ]($style)"
+
+[git_status]
+style = "bold #ff5c8a"
+format = "([$all_status$ahead_behind]($style) )"
+
+[conda]
+symbol = " "
+style = "bold #ffd1dc"
+format = "[$symbol$environment ]($style)"
+
+[python]
+symbol = " "
+style = "bold #f5c2e7"
+format = "[${symbol}${pyenv_prefix}(${version} )]($style)"
+
+[cmd_duration]
+min_time = 1500
+style = "italic #9e7a96"
+format = "[󱎫 $duration ]($style)"
+
+[character]
+success_symbol = "[❯](bold #ff85b8)"
+error_symbol = "[❯](bold #ff5c8a)"
