@@ -984,13 +984,13 @@ class SakuraHub(Gtk.Window):
             try:
                 hw_read = False
                 if self.bl_dir and os.path.exists(os.path.join(self.bl_dir, "max_brightness")):
-                    self.bl_max = int(open(os.path.join(self.bl_dir, "max_brightness")).read().strip())
-                if self.bl_dir and os.access(os.path.join(self.bl_dir, "brightness"), os.W_OK):
+                    self.bl_max = max(1, int(open(os.path.join(self.bl_dir, "max_brightness")).read().strip()))
+                if self.bl_dir and os.path.exists(os.path.join(self.bl_dir, "brightness")):
                     cur = int(open(os.path.join(self.bl_dir, "brightness")).read().strip())
-                    b = max(5, min(100, int(round(100 * cur / max(1, self.bl_max)))))
+                    b = max(5, min(100, int(round(100 * cur / self.bl_max))))
                     self.br_sc.set_value(b)
                     self.br_lbl.set_text(f"{b}%")
-                    hw_read = True
+                    hw_read = os.access(os.path.join(self.bl_dir, "brightness"), os.W_OK) or self._has_bl_helper
                 elif self._has_bl_helper:
                     cur = int(subprocess.check_output(["pkexec", "--disable-internal-agent", self._bl_helper, "--get-brightness"], text=True, stderr=subprocess.DEVNULL, timeout=0.8).strip())
                     mx = int(subprocess.check_output(["pkexec", "--disable-internal-agent", self._bl_helper, "--get-max-brightness"], text=True, stderr=subprocess.DEVNULL, timeout=0.8).strip())
@@ -1065,7 +1065,7 @@ class SakuraHub(Gtk.Window):
 
     def show_popup(self):
         self._load_apps()
-        self.sync_live_state()
+        self.refresh_mode_buttons()
         self.entry.set_text("")
         self.populate("")
         self.sc.get_vadjustment().set_value(0)
@@ -1082,6 +1082,7 @@ class SakuraHub(Gtk.Window):
         self.show_all()
         self.present_with_time(Gdk.CURRENT_TIME)
         self.entry.grab_focus()
+        GLib.idle_add(self.sync_live_state)
 
     def hide_popup(self):
         if self.get_visible():
