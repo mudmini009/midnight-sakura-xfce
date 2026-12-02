@@ -129,7 +129,7 @@ button.quick-chip, button.act-btn {
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 9px;
   padding: 6px 9px;
-  font-family: "JetBrainsMono Nerd Font", "Poppins";
+  font-family: "Poppins";
   font-size: 10px;
   font-weight: 600;
 }
@@ -164,7 +164,7 @@ button.mode-btn.active {
 }
 .mode-title {
   color: #f4eef2;
-  font-family: "JetBrainsMono Nerd Font", "Poppins";
+  font-family: "Poppins";
   font-weight: 700;
   font-size: 10px;
 }
@@ -186,7 +186,7 @@ button.mode-btn.active {
 }
 .slider-lbl {
   color: #e6dbe3;
-  font-family: "JetBrainsMono Nerd Font", "Poppins";
+  font-family: "Poppins";
   font-weight: 600;
   font-size: 10px;
 }
@@ -266,6 +266,119 @@ def draw_rounded_glass(widget, cr, radius=16.0, alpha=0.95):
     cr.stroke()
     cr.restore()
     return False
+
+
+def make_vector_icon(kind, size=14, color=(0.82, 0.77, 0.85, 0.92)):
+    """Draw a crisp 14x14 vector line graphic using Cairo (replaces emoji/glyph text)."""
+    da = Gtk.DrawingArea()
+    da.set_size_request(size, size)
+    da.set_valign(Gtk.Align.CENTER)
+    da._icon_kind = kind
+    da._icon_color = color
+
+    def _on_draw(w, cr):
+        alloc = w.get_allocation()
+        s = min(alloc.width, alloc.height)
+        cr.save()
+        cr.translate((alloc.width - s) * 0.5, (alloc.height - s) * 0.5)
+        cr.scale(s / 16.0, s / 16.0)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.set_line_width(1.55)
+        cr.set_source_rgba(*w._icon_color)
+        k = w._icon_kind
+        if k == "keyboard":
+            cr.rectangle(1.5, 3.8, 13.0, 8.4)
+            cr.stroke()
+            for x in (4.0, 7.0, 10.0):
+                cr.move_to(x, 6.5); cr.line_to(x + 1.1, 6.5); cr.stroke()
+            cr.move_to(4.8, 9.6); cr.line_to(11.2, 9.6); cr.stroke()
+        elif k == "blossom":
+            cr.save()
+            cr.translate(8.0, 8.0)
+            for i in range(5):
+                a = -math.pi / 2 + i * (math.tau / 5)
+                px, py = math.cos(a) * 3.8, math.sin(a) * 3.8
+                cr.new_sub_path()
+                cr.arc(px, py, 2.2, 0, math.tau)
+                cr.stroke()
+            cr.arc(0, 0, 1.3, 0, math.tau)
+            cr.fill()
+            cr.restore()
+        elif k == "moon":
+            cr.new_sub_path()
+            cr.arc(8.4, 8.0, 5.2, 0.45, math.tau - 0.85)
+            cr.stroke()
+            cr.arc_negative(10.8, 6.4, 3.8, math.pi + 0.5, math.pi - 0.9)
+            cr.stroke()
+        elif k == "layers":
+            cr.move_to(8.0, 2.2); cr.line_to(13.5, 5.4); cr.line_to(8.0, 8.6); cr.line_to(2.5, 5.4); cr.close_path(); cr.stroke()
+            cr.move_to(2.8, 8.4); cr.line_to(8.0, 11.4); cr.line_to(13.2, 8.4); cr.stroke()
+            cr.move_to(2.8, 11.0); cr.line_to(8.0, 14.0); cr.line_to(13.2, 11.0); cr.stroke()
+        elif k == "bolt":
+            cr.move_to(9.2, 1.8); cr.line_to(3.8, 8.8); cr.line_to(8.0, 8.8); cr.line_to(6.8, 14.2); cr.line_to(12.2, 7.2); cr.line_to(8.0, 7.2); cr.close_path()
+            cr.stroke()
+        elif k == "volume":
+            cr.move_to(2.4, 6.2); cr.line_to(5.0, 6.2); cr.line_to(8.6, 3.2); cr.line_to(8.6, 12.8); cr.line_to(5.0, 9.8); cr.line_to(2.4, 9.8); cr.close_path(); cr.stroke()
+            cr.new_sub_path(); cr.arc(8.8, 8.0, 2.8, -0.75, 0.75); cr.stroke()
+            cr.new_sub_path(); cr.arc(8.8, 8.0, 5.0, -0.70, 0.70); cr.stroke()
+        elif k == "sun":
+            cr.arc(8.0, 8.0, 2.9, 0, math.tau); cr.stroke()
+            for i in range(8):
+                a = i * (math.tau / 8)
+                cr.move_to(8.0 + math.cos(a) * 4.7, 8.0 + math.sin(a) * 4.7)
+                cr.line_to(8.0 + math.cos(a) * 6.4, 8.0 + math.sin(a) * 6.4)
+                cr.stroke()
+        elif k == "blur":
+            cr.arc(8.0, 8.0, 5.4, 0, math.tau); cr.stroke()
+            cr.arc(8.0, 8.0, 2.4, 0, math.tau); cr.stroke()
+        elif k == "window":
+            cr.rectangle(2.0, 2.8, 12.0, 10.4); cr.stroke()
+            cr.move_to(2.0, 5.8); cr.line_to(14.0, 5.8); cr.stroke()
+        elif k in ("bell", "bell-off"):
+            cr.move_to(4.2, 10.5); cr.line_to(4.2, 6.8)
+            cr.arc(8.0, 6.8, 3.8, math.pi, 0)
+            cr.line_to(11.8, 10.5); cr.line_to(13.2, 11.8); cr.line_to(2.8, 11.8); cr.close_path(); cr.stroke()
+            cr.move_to(6.8, 13.4); cr.line_to(9.2, 13.4); cr.stroke()
+            if k == "bell-off":
+                cr.move_to(2.5, 2.5); cr.line_to(13.5, 13.5); cr.stroke()
+        elif k == "chart":
+            cr.move_to(3.2, 13.0); cr.line_to(3.2, 8.5); cr.stroke()
+            cr.move_to(8.0, 13.0); cr.line_to(8.0, 4.0); cr.stroke()
+            cr.move_to(12.8, 13.0); cr.line_to(12.8, 6.2); cr.stroke()
+        elif k == "camera":
+            cr.rectangle(2.0, 4.4, 12.0, 8.6); cr.stroke()
+            cr.move_to(5.6, 4.4); cr.line_to(6.6, 2.6); cr.line_to(9.4, 2.6); cr.line_to(10.4, 4.4); cr.stroke()
+            cr.arc(8.0, 8.7, 2.3, 0, math.tau); cr.stroke()
+        elif k == "music":
+            cr.arc(5.0, 11.6, 1.9, 0, math.tau); cr.stroke()
+            cr.arc(11.4, 10.4, 1.9, 0, math.tau); cr.stroke()
+            cr.move_to(6.9, 11.4); cr.line_to(6.9, 3.8); cr.line_to(13.3, 2.6); cr.line_to(13.3, 10.2); cr.stroke()
+        elif k == "lock":
+            cr.rectangle(3.2, 7.2, 9.6, 6.6); cr.stroke()
+            cr.arc(8.0, 6.5, 2.8, math.pi, 0); cr.stroke()
+        elif k == "power":
+            cr.arc(8.0, 8.4, 4.8, -math.pi / 2 + 0.55, 3 * math.pi / 2 - 0.55); cr.stroke()
+            cr.move_to(8.0, 2.2); cr.line_to(8.0, 7.6); cr.stroke()
+        cr.restore()
+        return False
+
+    da.connect("draw", _on_draw)
+    return da
+
+
+def make_icon_label(icon_kind, text, cls="act-btn-lbl", color=(0.86, 0.80, 0.88, 0.94), spacing=6, center=True):
+    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=spacing)
+    if center:
+        box.set_halign(Gtk.Align.CENTER)
+    ico = make_vector_icon(icon_kind, 13, color)
+    lbl = Gtk.Label(label=text)
+    lbl.set_xalign(0.0)
+    if cls:
+        lbl.get_style_context().add_class(cls)
+    box.pack_start(ico, False, False, 0)
+    box.pack_start(lbl, False, False, 0)
+    return box, ico, lbl
 
 
 def load_avatar_surface(size):
@@ -740,14 +853,16 @@ class SakuraHub(Gtk.Window):
         t1 = Gtk.Label(label="Midnight Sakura")
         t1.set_xalign(0.0)
         t1.get_style_context().add_class("header-title")
-        t2 = Gtk.Label(label="Super to toggle  ·  Search apps, modes, '=2+2' math, or '>cmd'")
+        t2 = Gtk.Label(label="Press Super to toggle  ·  Esc to close")
         t2.set_xalign(0.0)
         t2.get_style_context().add_class("header-sub")
         hb.pack_start(t1, False, False, 0)
         hb.pack_start(t2, False, False, 0)
         hdr.pack_start(hb, True, True, 0)
 
-        self.kbd_btn = Gtk.Button(label="\uf11c  Shortcuts")
+        self.kbd_btn = Gtk.Button()
+        kbd_box, _, _ = make_icon_label("keyboard", "Shortcuts", cls=None, color=(0.86, 0.80, 0.88, 0.94))
+        self.kbd_btn.add(kbd_box)
         self.kbd_btn.get_style_context().add_class("act-btn")
         self.kbd_btn.connect("clicked", self.on_toggle_shortcuts)
         hdr.pack_end(self.kbd_btn, False, False, 0)
@@ -791,7 +906,7 @@ class SakuraHub(Gtk.Window):
         cols.pack_start(left, True, True, 0)
 
         self.entry = Gtk.Entry()
-        self.entry.set_placeholder_text("Search apps, 'perf', 'blur', '=2+2', or '>cmd'…")
+        self.entry.set_placeholder_text("Search apps, modes, settings…")
         self.entry.get_style_context().add_class("sakura-search")
         self.entry.connect("changed", lambda e: self.populate(e.get_text()))
         self.entry.connect("activate", lambda _e: self.launch_row(self.listbox.get_selected_row()))
@@ -818,22 +933,20 @@ class SakuraHub(Gtk.Window):
         grid = Gtk.Grid(column_spacing=8, row_spacing=7, column_homogeneous=True)
         self.mode_btns = {}
         modes = [
-            ("full", "\u273f  Full Visuals", "Desktop petals + HUD + blur", 0, 0),
-            ("chill", "\uf186  Minimal HUD", "Glass blur & HUD · pauses petals", 1, 0),
-            ("petals-above", "\uf0c5  Petals Overlay", "Sparse floating petals + HUD", 0, 1),
-            ("perf", "\uf0e7  Performance Mode", "Pauses petals & HUD · max FPS/ROS", 1, 1),
+            ("full", "blossom", "Full Visuals", "Desktop petals + HUD + blur", (1.0, 0.52, 0.72, 0.96), 0, 0),
+            ("chill", "moon", "Minimal HUD", "Glass blur & HUD · pauses petals", (0.77, 0.61, 0.97, 0.96), 1, 0),
+            ("petals-above", "layers", "Petals Overlay", "Sparse floating petals + HUD", (0.94, 0.68, 0.86, 0.96), 0, 1),
+            ("perf", "bolt", "Performance Mode", "Pauses petals & HUD · max FPS/ROS", (0.64, 0.82, 1.0, 0.96), 1, 1),
         ]
-        for key, title_txt, sub_txt, col, row in modes:
+        for key, icon_k, title_txt, sub_txt, icol, col, row in modes:
             b = Gtk.Button()
             b.get_style_context().add_class("mode-btn")
-            vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-            tl = Gtk.Label(label=title_txt)
-            tl.set_xalign(0.0)
-            tl.get_style_context().add_class("mode-title")
+            vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            top_hb, _, _ = make_icon_label(icon_k, title_txt, cls="mode-title", color=icol, spacing=6, center=False)
             sl = Gtk.Label(label=sub_txt)
             sl.set_xalign(0.0)
             sl.get_style_context().add_class("mode-sub")
-            vb.pack_start(tl, False, False, 0)
+            vb.pack_start(top_hb, False, False, 0)
             vb.pack_start(sl, False, False, 0)
             b.add(vb)
             b.connect("clicked", self.on_mode, key)
@@ -848,10 +961,10 @@ class SakuraHub(Gtk.Window):
 
         scard = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         scard.get_style_context().add_class("slider-card")
-        self.vol_sc, self.vol_lbl = self.add_slider(scard, "\uf028  Volume", 0, 100, 2, 50, "%", self.on_vol)
-        self.br_sc, self.br_lbl = self.add_slider(scard, "\uf185  Backlight", 5, 100, 2, 50, "%", self.on_bright)
-        self.blur_sc, self.blur_lbl = self.add_slider(scard, "\uf0c8  Frosted Blur", 1, 14, 1, 8, "", self.on_blur)
-        self.op_sc, self.op_lbl = self.add_slider(scard, "\uf2d2  Kitty Opacity", 55, 100, 2, 78, "%", self.on_opacity)
+        self.vol_sc, self.vol_lbl = self.add_slider(scard, "volume", "Volume", 0, 100, 2, 50, "%", self.on_vol)
+        self.br_sc, self.br_lbl = self.add_slider(scard, "sun", "Backlight", 5, 100, 2, 50, "%", self.on_bright)
+        self.blur_sc, self.blur_lbl = self.add_slider(scard, "blur", "Frosted Blur", 1, 14, 1, 8, "", self.on_blur)
+        self.op_sc, self.op_lbl = self.add_slider(scard, "window", "Kitty Opacity", 55, 100, 2, 78, "%", self.on_opacity)
         right.pack_start(scard, False, False, 0)
 
         l_wall = Gtk.Label(label="WALLPAPERS (ALL MONITORS)")
@@ -887,19 +1000,23 @@ class SakuraHub(Gtk.Window):
         right.pack_start(wbox, False, False, 0)
 
         acts = Gtk.Grid(column_spacing=7, row_spacing=6, column_homogeneous=True)
-        self.dnd_btn = Gtk.Button(label="\uf0f3  Alerts")
+        self.dnd_btn = Gtk.Button()
+        dnd_box, self.dnd_ico, self.dnd_lbl = make_icon_label("bell", "Alerts", cls=None, color=(0.86, 0.80, 0.88, 0.94))
+        self.dnd_btn.add(dnd_box)
         self.dnd_btn.get_style_context().add_class("act-btn")
         self.dnd_btn.connect("clicked", self.on_dnd)
         acts.attach(self.dnd_btn, 0, 0, 1, 1)
 
-        for lbl, cmd, col, row in [
-            ("\uf080  btop", "$HOME/.local/bin/kitty --title btop++ $HOME/.local/bin/btop", 1, 0),
-            ("\uf030  Flameshot", "flameshot gui", 2, 0),
-            ("\uf001  Cava", "$HOME/.local/bin/kitty --title Cava cava", 0, 1),
-            ("\uf023  Lock", "xflock4", 1, 1),
-            ("\uf011  Power", "xfce4-session-logout", 2, 1),
+        for icon_k, lbl, cmd, col, row in [
+            ("chart", "btop", "$HOME/.local/bin/kitty --title btop++ $HOME/.local/bin/btop", 1, 0),
+            ("camera", "Flameshot", "flameshot gui", 2, 0),
+            ("music", "Cava", "$HOME/.local/bin/kitty --title Cava cava", 0, 1),
+            ("lock", "Lock", "xflock4", 1, 1),
+            ("power", "Power", "xfce4-session-logout", 2, 1),
         ]:
-            b = Gtk.Button(label=lbl)
+            b = Gtk.Button()
+            hbox, _, _ = make_icon_label(icon_k, lbl, cls=None, color=(0.86, 0.80, 0.88, 0.94))
+            b.add(hbox)
             b.get_style_context().add_class("act-btn")
             b.connect("clicked", self.on_action, cmd)
             acts.attach(b, col, row, 1, 1)
@@ -915,12 +1032,10 @@ class SakuraHub(Gtk.Window):
         self.connect("focus-out-event", self.on_focus_out)
         self.connect("delete-event", lambda *_: (self.hide_popup(), True)[1])
 
-    def add_slider(self, parent, title, lo, hi, step, val, suffix, cb):
+    def add_slider(self, parent, icon_kind, title, lo, hi, step, val, suffix, cb):
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        lbl = Gtk.Label(label=title)
-        lbl.set_size_request(104, -1)
-        lbl.set_xalign(0.0)
-        lbl.get_style_context().add_class("slider-lbl")
+        lbl_box, _, _ = make_icon_label(icon_kind, title, cls="slider-lbl", color=(0.76, 0.70, 0.80, 0.92), spacing=7, center=False)
+        lbl_box.set_size_request(106, -1)
         val_lbl = Gtk.Label(label=f"{int(val)}{suffix}")
         val_lbl.set_size_request(36, -1)
         val_lbl.set_xalign(1.0)
@@ -929,7 +1044,7 @@ class SakuraHub(Gtk.Window):
         sc.set_draw_value(False)
         sc.set_value(val)
         sc.connect("value-changed", lambda w: (val_lbl.set_text(f"{int(w.get_value())}{suffix}"), None if self._syncing else cb(w.get_value())))
-        row.pack_start(lbl, False, False, 0)
+        row.pack_start(lbl_box, False, False, 0)
         row.pack_start(sc, True, True, 0)
         row.pack_start(val_lbl, False, False, 0)
         parent.add(row)
@@ -1046,7 +1161,10 @@ class SakuraHub(Gtk.Window):
                 else:
                     ctx.remove_class("active")
             dnd = self.get_dnd()
-            self.dnd_btn.set_label("🔕  DND On" if dnd else "🔔  Alerts")
+            self.dnd_lbl.set_text("DND On" if dnd else "Alerts")
+            self.dnd_ico._icon_kind = "bell-off" if dnd else "bell"
+            self.dnd_ico._icon_color = (1.0, 0.70, 0.85, 0.96) if dnd else (0.86, 0.80, 0.88, 0.94)
+            self.dnd_ico.queue_draw()
             if dnd:
                 self.dnd_btn.get_style_context().add_class("active")
             else:
@@ -1234,7 +1352,10 @@ class SakuraHub(Gtk.Window):
         s = "true" if new_val else "false"
         subprocess.call(["xfconf-query", "-c", "xfce4-notifyd", "-p", "/do-not-disturb", "-n", "-t", "bool", "-s", s], stderr=subprocess.DEVNULL)
         subprocess.call(["xfconf-query", "-c", "xfce4-notifyd", "-p", "/do-not-disturb", "-s", s], stderr=subprocess.DEVNULL)
-        self.dnd_btn.set_label("🔕  DND On" if new_val else "🔔  Alerts")
+        self.dnd_lbl.set_text("DND On" if new_val else "Alerts")
+        self.dnd_ico._icon_kind = "bell-off" if new_val else "bell"
+        self.dnd_ico._icon_color = (1.0, 0.70, 0.85, 0.96) if new_val else (0.86, 0.80, 0.88, 0.94)
+        self.dnd_ico.queue_draw()
         if new_val:
             self.dnd_btn.get_style_context().add_class("active")
         else:

@@ -111,7 +111,7 @@ static cairo_surface_t *capture_thumb(WnckWindow *win) {
     cairo_translate(cr, (THUMB_W - dw) * 0.5, (THUMB_H - dh) * 0.5);
     cairo_scale(cr, sc, sc);
     cairo_set_source_surface(cr, src, 0.0, 0.0);
-    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_FAST);
     cairo_paint(cr);
 
     cairo_destroy(cr);
@@ -132,13 +132,19 @@ static void free_items(void) {
     item_count = 0;
 }
 
-static gboolean is_cyclable_window(WnckWindow *w) {
+static gboolean is_cyclable_window(WnckWindow *w, WnckWorkspace *active_ws) {
     if (!w || wnck_window_is_skip_tasklist(w)) return FALSE;
     WnckWindowType wt = wnck_window_get_window_type(w);
     if (wt == WNCK_WINDOW_DESKTOP || wt == WNCK_WINDOW_DOCK || wt == WNCK_WINDOW_SPLASHSCREEN) return FALSE;
     const char *cls = wnck_window_get_class_group_name(w);
-    if (cls && (strcmp(cls, "Sakura-alttab") == 0 || strcmp(cls, "Sakura-petals") == 0 || strcmp(cls, "Sakura-hud") == 0))
+    if (cls && (strcmp(cls, "Sakura-alttab") == 0 || strcmp(cls, "Sakura-petals") == 0 ||
+                strcmp(cls, "Sakura-hud") == 0 || strcmp(cls, "Sakura-hub") == 0 ||
+                strcmp(cls, "Winpad-taskview") == 0))
         return FALSE;
+    if (active_ws && !wnck_window_is_pinned(w)) {
+        WnckWorkspace *ws = wnck_window_get_workspace(w);
+        if (ws && ws != active_ws) return FALSE;
+    }
     return TRUE;
 }
 
@@ -167,16 +173,17 @@ static void collect_windows(void) {
     wnck_screen_force_update(scr);
     GList *stacked = wnck_screen_get_windows_stacked(scr);
     if (!stacked) return;
+    WnckWorkspace *active_ws = wnck_screen_get_active_workspace(scr);
 
     /* Put currently active window at leftmost index 0, then remaining MRU left-to-right */
     WnckWindow *act = wnck_screen_get_active_window(scr);
-    if (act && is_cyclable_window(act)) {
+    if (act && is_cyclable_window(act, active_ws)) {
         add_alt_item(act);
     }
 
     for (GList *l = g_list_last(stacked); l && item_count < MAX_ITEMS; l = l->prev) {
         WnckWindow *w = WNCK_WINDOW(l->data);
-        if (w == act || !is_cyclable_window(w)) continue;
+        if (w == act || !is_cyclable_window(w, active_ws)) continue;
         add_alt_item(w);
     }
 }
@@ -254,8 +261,16 @@ static gboolean on_alt_poll(gpointer data) {
 }
 
 static void show_switcher(gboolean reverse) {
+    /* Grab keyboard BEFORE thumbnail capture so rapid 3-finger Shift+Tab / Alt release is never lost */
+    XGrabKeyboard(g_dpy, g_root, True, GrabModeAsync, GrabModeAsync, CurrentTime);
+    XFlush(g_dpy);
+
     collect_windows();
-    if (item_count == 0) return;
+    if (item_count == 0) {
+        XUngrabKeyboard(g_dpy, CurrentTime);
+        XFlush(g_dpy);
+        return;
+    }
 
     if (item_count == 1) sel_idx = 0;
     else sel_idx = reverse ? (item_count - 1) : 1;
@@ -284,11 +299,8 @@ static void show_switcher(gboolean reverse) {
     gtk_window_present(GTK_WINDOW(g_win));
     gtk_widget_queue_draw(g_win);
 
-    XGrabKeyboard(g_dpy, g_root, True, GrabModeAsync, GrabModeAsync, CurrentTime);
-    XFlush(g_dpy);
-
     if (g_poll_id) g_source_remove(g_poll_id);
-    g_poll_id = g_timeout_add(25, on_alt_poll, NULL);
+    g_poll_id = g_timeout_add(20, on_alt_poll, NULL);
 }
 
 static void rounded_rect(cairo_t *cr, double x, double y, double w, double h, double r) {
@@ -310,23 +322,19 @@ static gboolean on_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
     cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
 
     /* Frosted midnight plum background */
-    rounded_rect(cr, 1, 1, alloc.width - 2, alloc.height - 2, 18.0);
-    cairo_set_source_rgba(cr, 0.058, 0.031, 0.082, 0.92);
+    rounded_rect(cr, 1, 1, alloc.width - 2, alloc.height - 2, 16.0);
+    cairo_set_source_rgba(cr, 0.051, 0.035, 0.067, 0.94);
     cairo_fill_preserve(cr);
-    cairo_pattern_t *bgrad = cairo_pattern_create_linear(0, 0, alloc.width, alloc.height);
-    cairo_pattern_add_color_stop_rgba(bgrad, 0.0, 1.0, 0.52, 0.72, 0.50);
-    cairo_pattern_add_color_stop_rgba(bgrad, 1.0, 0.77, 0.61, 0.97, 0.42);
-    cairo_set_source(cr, bgrad);
-    cairo_set_line_width(cr, 1.4);
+    cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 0.085);
+    cairo_set_line_width(cr, 1.0);
     cairo_stroke(cr);
-    cairo_pattern_destroy(bgrad);
 
     /* Header text */
     PangoLayout *hdr = pango_cairo_create_layout(cr);
     PangoFontDescription *hfd = pango_font_description_from_string("Poppins SemiBold 9");
     pango_layout_set_font_description(hdr, hfd);
-    pango_layout_set_text(hdr, "🌸  Switch Window  ·  Tab / Shift+Tab / Click", -1);
-    cairo_set_source_rgba(cr, 1.0, 0.76, 0.88, 0.86);
+    pango_layout_set_text(hdr, "Switch Window  ·  Tab / Shift+Tab / Click", -1);
+    cairo_set_source_rgba(cr, 0.72, 0.66, 0.76, 0.90);
     cairo_move_to(cr, PAD_X + 2, 10);
     pango_cairo_show_layout(cr, hdr);
     pango_font_description_free(hfd);
