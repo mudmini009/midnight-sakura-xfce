@@ -155,13 +155,25 @@ else
   xfconf-query -c xfce4-panel -p /panels -n -t int -s 0 -a 2>/dev/null || xfconf-query -c xfce4-panel -p /panels -t int -s 0 -a
 fi
 
-# 6. Shortcuts: solo Super -> Unified Hub, Alt+Tab -> sakura-alttab, Super+T -> Kitty, Super+Shift+S -> Flameshot!
+# 6. Shortcuts: solo Super -> Unified Hub, Alt+Tab -> sakura-alttab, Super+Arrows -> clean XFWM4 tiling, Super+T -> Kitty, Super+Shift+S -> Flameshot!
 xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Alt>Tab" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Alt><Shift>Tab" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Alt>space" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>Return" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>space" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>a" -r 2>/dev/null || true
+
+# Remove duplicate NumPad KP_* tile entries that steal XFWM4 single-keyslot grabs for Super+Right/Up
+for kp in "<Super>KP_Left" "<Super>KP_Right" "<Super>KP_Up" "<Super>KP_Down"; do
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/$kp" -r 2>/dev/null || true
+done
+for arr in "<Super>Left" "<Super>Right" "<Super>Up" "<Super>Down"; do
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/$arr" -r 2>/dev/null || true
+done
+xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Super>Left" -n -t string -s "tile_left_key" 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Super>Right" -n -t string -s "tile_right_key" 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Super>Up" -n -t string -s "tile_up_key" 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Super>Down" -n -t string -s "tile_down_key" 2>/dev/null || true
 
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary><Alt>t" -n -t string -s "$HOME/.local/bin/kitty" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary><Alt>t" -s "$HOME/.local/bin/kitty"
