@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Midnight Sakura — Refined GTK3 Shell Overrides
-   Clean Edge-to-Edge Frosted Header, Rounded Dock, Desktop Icons & Toasts
+   Midnight Sakura — Global GTK3 Shell & Window UI Overrides
+   Panels, Dock, Whisker Menu, Context Menus, Popovers, Thunar & Scrollbars
    ========================================================================== */
 
 @define-color active_indicator_color #ff85b8;
@@ -12,11 +12,11 @@
 /* --- XFCE Panels (sleek frosted dark plum glass) --- */
 .xfce4-panel.background,
 #XfcePanelWindow {
-  background-color: rgba(16, 9, 21, 0.78);
+  background-color: rgba(16, 9, 21, 0.80);
   color: #f6e4ef;
   border-radius: 0px;
   border: none;
-  border-bottom: 1px solid rgba(255, 133, 184, 0.22);
+  border-bottom: 1px solid rgba(255, 133, 184, 0.24);
   box-shadow: none;
 }
 
@@ -44,7 +44,7 @@
   box-shadow: inset 0 -2px 0 #ff85b8;
 }
 
-/* Tasklist window pills — clean, subtle, no heavy grey outline */
+/* Tasklist window pills */
 .xfce4-panel.background .tasklist button {
   background-color: rgba(255, 255, 255, 0.04);
   border-radius: 9px;
@@ -132,20 +132,115 @@ XfdesktopIconView.view .label:selected {
   color: #ffffff;
 }
 
+/* --- Global Window UI Refinement (Menus, Popovers, Dialogs, Tabs, Scrollbars) --- */
+menu,
+.menu,
+.context-menu {
+  background-color: rgba(18, 10, 24, 0.94);
+  color: #f6e4ef;
+  border: 1px solid rgba(255, 133, 184, 0.28);
+  border-radius: 12px;
+  padding: 5px;
+}
+
+menu menuitem,
+.menu menuitem {
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+
+menu menuitem:hover,
+.menu menuitem:hover {
+  background-color: rgba(255, 133, 184, 0.24);
+  color: #ffffff;
+}
+
+popover.background {
+  background-color: rgba(18, 10, 24, 0.94);
+  border: 1px solid rgba(255, 133, 184, 0.30);
+  border-radius: 14px;
+}
+
+headerbar {
+  background-color: #160e1c;
+  background-image: linear-gradient(to bottom, #1c1124, #140c19);
+  border-bottom: 1px solid rgba(255, 133, 184, 0.16);
+  color: #f8e4ef;
+}
+
+notebook > header {
+  background-color: #130b18;
+  border-color: rgba(255, 133, 184, 0.14);
+}
+
+notebook > header tab {
+  border-radius: 9px 9px 0 0;
+  padding: 5px 12px;
+  color: #b795b0;
+}
+
+notebook > header tab:checked {
+  color: #ffd6ea;
+  box-shadow: inset 0 -2px 0 #ff85b8;
+  background-color: rgba(255, 133, 184, 0.10);
+}
+
+scrollbar {
+  background-color: transparent;
+  border: none;
+}
+
+scrollbar slider {
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 99px;
+  background-color: rgba(255, 133, 184, 0.35);
+  border: 2px solid transparent;
+}
+
+scrollbar slider:hover {
+  background-color: rgba(255, 133, 184, 0.65);
+}
+
+switch:checked {
+  background-color: #ff85b8;
+  border-color: #ff85b8;
+}
+
+/* --- Thunar File Manager Polish --- */
+.thunar toolbar {
+  background-color: rgba(20, 11, 26, 0.88);
+  border-bottom: 1px solid rgba(255, 133, 184, 0.16);
+  padding: 4px 6px;
+}
+
+.thunar .sidebar,
+.thunar .sidebar .view {
+  background-color: rgba(16, 9, 21, 0.82);
+  color: #eed4e4;
+}
+
+.thunar .sidebar row:selected,
+.thunar .standard-view .view:selected {
+  background-color: rgba(255, 133, 184, 0.24);
+  color: #ffffff;
+  border-radius: 8px;
+}
+
 /* --- Whisker Menu Popup --- */
 #whiskermenu-window {
-  background-color: rgba(16, 9, 21, 0.92);
+  background-color: rgba(16, 9, 21, 0.94);
   color: #f6e4ef;
   border-radius: 16px;
-  border: 1px solid rgba(255, 133, 184, 0.35);
+  border: 1px solid rgba(255, 133, 184, 0.36);
 }
 
 #whiskermenu-window entry {
-  background-color: rgba(34, 20, 40, 0.92);
+  background-color: rgba(30, 17, 37, 0.94);
   color: #ffe6f2;
-  border: 1px solid rgba(255, 133, 184, 0.35);
+  border: 1px solid rgba(255, 133, 184, 0.38);
   border-radius: 12px;
-  padding: 6px 10px;
+  padding: 7px 11px;
 }
 
 #whiskermenu-window treeview,
@@ -164,7 +259,7 @@ XfdesktopIconView.view .label:selected {
 
 /* --- Frosted Sakura Notifications --- */
 #XfceNotifyWindow {
-  background-color: rgba(18, 10, 22, 0.88);
+  background-color: rgba(18, 10, 22, 0.90);
   color: #f8e6f1;
   border-radius: 16px;
   border: 1px solid rgba(255, 133, 184, 0.42);

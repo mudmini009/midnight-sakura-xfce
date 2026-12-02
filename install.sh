@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
 #  Midnight Sakura XFCE — Automated Installer for Xubuntu / XFCE (22.04 / 24.04)
-#  Installs Kitty, Picom v12.5, Dark Sakura themes, CLI tools, and custom FX.
+#  Installs Kitty (if missing/older), Flameshot, Picom v12.5, sakura-alttab,
+#  Dark Sakura themes, modern CLI tools, and instant UI daemons.
 # ==============================================================================
 set -euo pipefail
 
@@ -34,6 +35,7 @@ for item in \
   "$HOME/.config/kitty" \
   "$HOME/.config/picom" \
   "$HOME/.config/gtk-3.0" \
+  "$HOME/.config/flameshot" \
   "$HOME/.config/fastfetch" \
   "$HOME/.config/btop" \
   "$HOME/.config/cava" \
@@ -43,14 +45,14 @@ for item in \
     cp -a "$item" "$BACKUP_DIR/" 2>/dev/null || true
   fi
 done
-echo "[1/7] Backed up existing configs to: $BACKUP_DIR"
+echo "[1/8] Backed up existing configs to: $BACKUP_DIR"
 
-# 2. System apt packages + picom build dependencies
+# 2. System apt packages + Flameshot + Picom/AltTab build dependencies
 if [ "$SKIP_APT" = false ]; then
-  echo "[2/7] Installing system packages and build dependencies via apt..."
+  echo "[2/8] Installing system packages, Flameshot, and build dependencies via apt..."
   sudo apt-get update
   if ! apt-cache show xfce4-docklike-plugin >/dev/null 2>&1; then
-    echo "Adding ppa:xubuntu-dev/extras for xfce4-docklike-plugin (optional bottom dock)..."
+    echo "Adding ppa:xubuntu-dev/extras for xfce4-docklike-plugin (bottom dock)..."
     sudo apt-get install -y software-properties-common || true
     sudo add-apt-repository -y ppa:xubuntu-dev/extras || true
     sudo apt-get update || true
@@ -59,9 +61,10 @@ if [ "$SKIP_APT" = false ]; then
   PKGS=(
     curl git unzip xz-utils ca-certificates
     gcc g++ make cmake meson ninja-build pkg-config
-    papirus-icon-theme cava imagemagick xclip wmctrl
+    papirus-icon-theme cava flameshot imagemagick xclip wmctrl
     python3-gi python3-gi-cairo python3-cairo python3-pil
     libgtk-3-dev libcairo2-dev libx11-dev libxext-dev
+    libwnck-3-dev libxcomposite-dev
     libconfig-dev libev-dev uthash-dev libdbus-1-dev
     libegl-dev libgl-dev libepoxy-dev libpcre2-dev libpixman-1-dev
     libx11-xcb-dev libxcb1-dev libxcb-composite0-dev libxcb-damage0-dev
@@ -74,19 +77,20 @@ if [ "$SKIP_APT" = false ]; then
   fi
   sudo apt-get install -y "${PKGS[@]}"
 else
-  echo "[2/7] Skipping apt install (--skip-apt)."
+  echo "[2/8] Skipping apt install (--skip-apt)."
 fi
 
 mkdir -p "$HOME/.local/bin" "$HOME/.local/opt" "$HOME/.local/share/fonts" \
          "$HOME/.local/share/themes" "$HOME/.local/share/icons" \
          "$HOME/.local/share/applications" "$HOME/.local/share/sakura/assets" \
-         "$HOME/.local/state/sakura" "$HOME/.config/autostart" "$HOME/Pictures/wallpapers"
+         "$HOME/.local/state/sakura" "$HOME/.cache/sakura/thumbs" \
+         "$HOME/.config/autostart" "$HOME/Pictures/wallpapers"
 
 DL_TMP="$(mktemp -d)"
 trap 'rm -rf "$DL_TMP"' EXIT
 
 # 3. Install Fonts (JetBrainsMono Nerd Font + Poppins)
-echo "[3/7] Installing JetBrainsMono Nerd Font & Poppins..."
+echo "[3/8] Installing JetBrainsMono Nerd Font & Poppins..."
 if ! fc-list : family | grep -qi "JetBrainsMono Nerd Font"; then
   curl -fL --retry 3 -o "$DL_TMP/JetBrainsMono.tar.xz" \
     "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz"
@@ -101,55 +105,67 @@ for weight in Regular Medium SemiBold Bold; do
 done
 fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
 
-# 4. Install Kitty (since standard Xubuntu ships xfce4-terminal) + CLI Stack
-echo "[4/7] Installing Kitty, Fastfetch, Starship, Btop, Eza, Fzf, Bat..."
-KITTY_TAG="$(curl -fsSL https://api.github.com/repos/kovidgoyal/kitty/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4 || echo "v0.51.1")"
-[ -n "$KITTY_TAG" ] || KITTY_TAG="v0.51.1"
-curl -fL --retry 3 -o "$DL_TMP/kitty.txz" \
-  "https://github.com/kovidgoyal/kitty/releases/download/${KITTY_TAG}/kitty-${KITTY_TAG#v}-x86_64.txz"
-rm -rf "$HOME/.local/opt/kitty"
-mkdir -p "$HOME/.local/opt/kitty"
-tar -xf "$DL_TMP/kitty.txz" -C "$HOME/.local/opt/kitty"
-ln -sf "$HOME/.local/opt/kitty/bin/kitty" "$HOME/.local/bin/kitty"
-ln -sf "$HOME/.local/opt/kitty/bin/kitten" "$HOME/.local/bin/kitten"
+# 4. Install Kitty automatically if missing or older than 0.37 (needed for clipboard + cursor_trail!)
+echo "[4/8] Checking & installing modern Kitty + CLI stack..."
+NEED_KITTY=true
+if command -v kitty >/dev/null 2>&1; then
+  KVER="$(kitty --version 2>/dev/null | awk '{print $2}' || echo "0.0")"
+  if python3 -c "import sys; v=tuple(int(x) for x in '$KVER'.split('.')[:2]); sys.exit(0 if v >= (0, 37) else 1)" 2>/dev/null; then
+    NEED_KITTY=false
+    echo "Found modern Kitty $KVER."
+  fi
+fi
 
-# Fastfetch
-FF_URL="$(curl -fsSL https://api.github.com/repos/fastfetch-cli/fastfetch/releases/latest | grep browser_download_url | grep 'linux-amd64\.tar\.gz"' | head -n1 | cut -d'"' -f4)"
+if [ "$NEED_KITTY" = true ]; then
+  echo "Kitty not found or older than 0.37 -> installing modern Kitty with clipboard & animations..."
+  KITTY_TAG="$(curl -fsSL --max-time 8 https://api.github.com/repos/kovidgoyal/kitty/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4 || true)"
+  [ -n "$KITTY_TAG" ] || KITTY_TAG="v0.51.1"
+  curl -fL --retry 3 -o "$DL_TMP/kitty.txz" \
+    "https://github.com/kovidgoyal/kitty/releases/download/${KITTY_TAG}/kitty-${KITTY_TAG#v}-x86_64.txz" || \
+  curl -fL --retry 3 -o "$DL_TMP/kitty.txz" \
+    "https://github.com/kovidgoyal/kitty/releases/download/v0.51.1/kitty-0.51.1-x86_64.txz"
+  rm -rf "$HOME/.local/opt/kitty"
+  mkdir -p "$HOME/.local/opt/kitty"
+  tar -xf "$DL_TMP/kitty.txz" -C "$HOME/.local/opt/kitty"
+  ln -sf "$HOME/.local/opt/kitty/bin/kitty" "$HOME/.local/bin/kitty"
+  ln -sf "$HOME/.local/opt/kitty/bin/kitten" "$HOME/.local/bin/kitten"
+fi
+
+# Fastfetch, Starship, Btop, Eza, Fzf, Bat
+FF_URL="$(curl -fsSL --max-time 8 https://api.github.com/repos/fastfetch-cli/fastfetch/releases/latest | grep browser_download_url | grep 'linux-amd64\.tar\.gz"' | head -n1 | cut -d'"' -f4 || true)"
+[ -n "$FF_URL" ] || FF_URL="https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-linux-amd64.tar.gz"
 curl -fL --retry 3 -o "$DL_TMP/fastfetch.tar.gz" "$FF_URL"
 tar -xzf "$DL_TMP/fastfetch.tar.gz" -C "$DL_TMP"
 cp -f "$DL_TMP"/fastfetch-*/usr/bin/fastfetch "$HOME/.local/bin/fastfetch"
 
-# Starship
 curl -fL --retry 3 -o "$DL_TMP/starship.tar.gz" \
   "https://github.com/starship/starship/releases/latest/download/starship-x86_64-unknown-linux-gnu.tar.gz"
 tar -xzf "$DL_TMP/starship.tar.gz" -C "$HOME/.local/bin" starship
 
-# Btop (static musl)
-BTOP_URL="$(curl -fsSL https://api.github.com/repos/aristocratos/btop/releases/latest | grep browser_download_url | grep 'x86_64-unknown-linux-musl\.tar\.gz"' | head -n1 | cut -d'"' -f4)"
+BTOP_URL="$(curl -fsSL --max-time 8 https://api.github.com/repos/aristocratos/btop/releases/latest | grep browser_download_url | grep 'x86_64-unknown-linux-musl\.tar\.gz"' | head -n1 | cut -d'"' -f4 || true)"
+[ -n "$BTOP_URL" ] || BTOP_URL="https://github.com/aristocratos/btop/releases/download/v1.4.8/btop-x86_64-unknown-linux-musl.tar.gz"
 curl -fL --retry 3 -o "$DL_TMP/btop.tar.gz" "$BTOP_URL"
 tar -xzf "$DL_TMP/btop.tar.gz" -C "$DL_TMP"
 cp -f "$DL_TMP"/btop/bin/btop "$HOME/.local/bin/btop"
 
-# Eza
-EZA_URL="$(curl -fsSL https://api.github.com/repos/eza-community/eza/releases/latest | grep browser_download_url | grep 'x86_64-unknown-linux-gnu\.tar\.gz"' | head -n1 | cut -d'"' -f4)"
+EZA_URL="$(curl -fsSL --max-time 8 https://api.github.com/repos/eza-community/eza/releases/latest | grep browser_download_url | grep 'x86_64-unknown-linux-gnu\.tar\.gz"' | head -n1 | cut -d'"' -f4 || true)"
+[ -n "$EZA_URL" ] || EZA_URL="https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-gnu.tar.gz"
 curl -fL --retry 3 -o "$DL_TMP/eza.tar.gz" "$EZA_URL"
 tar -xzf "$DL_TMP/eza.tar.gz" -C "$HOME/.local/bin"
 
-# Fzf
-FZF_URL="$(curl -fsSL https://api.github.com/repos/junegunn/fzf/releases/latest | grep browser_download_url | grep 'linux_amd64\.tar\.gz"' | head -n1 | cut -d'"' -f4)"
+FZF_URL="$(curl -fsSL --max-time 8 https://api.github.com/repos/junegunn/fzf/releases/latest | grep browser_download_url | grep 'linux_amd64\.tar\.gz"' | head -n1 | cut -d'"' -f4 || true)"
+[ -n "$FZF_URL" ] || FZF_URL="https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_amd64.tar.gz"
 curl -fL --retry 3 -o "$DL_TMP/fzf.tar.gz" "$FZF_URL"
 tar -xzf "$DL_TMP/fzf.tar.gz" -C "$HOME/.local/bin" fzf
 
-# Bat (static musl)
-BAT_URL="$(curl -fsSL https://api.github.com/repos/sharkdp/bat/releases/latest | grep browser_download_url | grep 'x86_64-unknown-linux-musl\.tar\.gz"' | head -n1 | cut -d'"' -f4)"
-curl -fL --retry 3 -o "$DL_TMP/bat.tar.gz" "$BAT_URL"
-tar -xzf "$DL_TMP/bat.tar.gz" -C "$DL_TMP"
-cp -f "$DL_TMP"/bat-*/bat "$HOME/.local/bin/bat"
+BAT_URL="$(curl -fsSL --max-time 8 https://api.github.com/repos/sharkdp/bat/releases/latest | grep browser_download_url | grep 'x86_64-unknown-linux-musl\.tar\.gz"' | head -n1 | cut -d'"' -f4 || true)"
+[ -n "$BAT_URL" ] && curl -fL --retry 3 -o "$DL_TMP/bat.tar.gz" "$BAT_URL" && tar -xzf "$DL_TMP/bat.tar.gz" -C "$DL_TMP" && cp -f "$DL_TMP"/bat-*/bat "$HOME/.local/bin/bat"
 
-chmod +x "$HOME/.local/bin/"{kitty,kitten,fastfetch,starship,btop,eza,fzf,bat}
+chmod +x "$HOME/.local/bin/"{kitty,kitten,fastfetch,starship,btop,eza,fzf}
+[ -f "$HOME/.local/bin/bat" ] && chmod +x "$HOME/.local/bin/bat"
 
-# 5. Build picom v12.5 (native animations + dual_kawase) & sakura-petals
-echo "[5/7] Building picom v12.5 and sakura-petals..."
+# 5. Build picom v12.5 + native C tools (sakura-petals, sakura-alttab, sakura-toggle)
+echo "[5/8] Building picom v12.5 and native Midnight Sakura C daemons..."
 NEED_PICOM=true
 if [ -x "$HOME/.local/bin/picom" ] && "$HOME/.local/bin/picom" --version 2>/dev/null | grep -qE "v12\."; then
   NEED_PICOM=false
@@ -168,12 +184,17 @@ fi
 
 gcc -O3 -Wall -Wextra -Wno-deprecated-declarations "$REPO_ROOT/bin/sakura-petals.c" \
   -o "$HOME/.local/bin/sakura-petals" $(pkg-config --cflags --libs gtk+-3.0 cairo x11 xext) -lm
-strip --strip-unneeded "$HOME/.local/bin/sakura-petals" 2>/dev/null || true
+gcc -O3 -Wall -Wextra -Werror=implicit-function-declaration -Wno-deprecated-declarations "$REPO_ROOT/bin/sakura-alttab.c" \
+  -o "$HOME/.local/bin/sakura-alttab" $(pkg-config --cflags --libs gtk+-3.0 libwnck-3.0 xcomposite x11 cairo cairo-xlib) -lm
+gcc -O3 -Wall -Wextra "$REPO_ROOT/bin/sakura-toggle.c" -o "$HOME/.local/bin/sakura-toggle"
+strip --strip-unneeded "$HOME/.local/bin/"{sakura-petals,sakura-alttab,sakura-toggle} 2>/dev/null || true
 
-# 6. Install Themes, Icons, Cursors, Assets, Scripts, and Configs
-echo "[6/7] Installing themes, icons, cursors, wallpapers, and configs..."
-cp -f "$REPO_ROOT/bin/"sakura-{hud,launcher,control,fx-ctl,showcase} "$HOME/.local/bin/"
-chmod +x "$HOME/.local/bin/"sakura-{hud,launcher,control,fx-ctl,showcase}
+# 6. Install scripts, symlinks, themes, icons, cursors & assets
+echo "[6/8] Installing Midnight Sakura themes, icons, cursors & instant UI daemons..."
+cp -f "$REPO_ROOT/bin/"{sakura-ui-daemon,sakura-fx-ctl,sakura-showcase} "$HOME/.local/bin/"
+chmod +x "$HOME/.local/bin/"{sakura-ui-daemon,sakura-fx-ctl,sakura-showcase}
+ln -sf sakura-toggle "$HOME/.local/bin/sakura-launcher"
+ln -sf sakura-toggle "$HOME/.local/bin/sakura-control"
 
 cp -f "$REPO_ROOT/assets/wallpapers/"* "$HOME/Pictures/wallpapers/"
 cp -f "$REPO_ROOT/assets/mascot/"* "$HOME/.local/share/sakura/assets/"
@@ -196,9 +217,33 @@ fi
 
 bash "$REPO_ROOT/scripts/setup-papirus-pink.sh"
 
+# Pre-cache wallpaper thumbnails for instant Control Center open
+/usr/bin/python3 - << 'PY'
+import os
+from PIL import Image
+cdir = os.path.expanduser("~/.cache/sakura/thumbs")
+wdir = os.path.expanduser("~/Pictures/wallpapers")
+os.makedirs(cdir, exist_ok=True)
+for fn in os.listdir(wdir):
+    if not fn.lower().endswith((".jpg", ".jpeg", ".png")): continue
+    p = os.path.join(wdir, fn)
+    im = Image.open(p).convert("RGBA")
+    iw, ih = im.size
+    tr, cr = 114 / 62, iw / ih
+    if cr > tr:
+        nw = int(ih * tr)
+        im = im.crop(((iw - nw) // 2, 0, (iw + nw) // 2, ih))
+    else:
+        nh = int(iw / tr)
+        im = im.crop((0, (ih - nh) // 2, iw, (ih + nh) // 2))
+    im.resize((114, 62), Image.LANCZOS).save(os.path.join(cdir, fn + ".png"), "PNG")
+PY
+
+# 7. Deploy Configs, Kitty Default Terminal, Flameshot, Autostart & Bashrc
+echo "[7/8] Deploying configs, Kitty defaults, Flameshot, and autostart..."
 mkdir -p "$HOME/.config/picom" "$HOME/.config/kitty" "$HOME/.config/fastfetch" \
          "$HOME/.config/btop/themes" "$HOME/.config/cava" "$HOME/.config/gtk-3.0" \
-         "$HOME/.config/gtk-4.0" "$HOME/.config/xfce4"
+         "$HOME/.config/gtk-4.0" "$HOME/.config/xfce4" "$HOME/.config/flameshot"
 
 cp -f "$REPO_ROOT/config/picom/picom.conf" "$HOME/.config/picom/picom.conf"
 cp -f "$REPO_ROOT/config/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
@@ -206,6 +251,7 @@ cp -f "$REPO_ROOT/config/starship.toml" "$HOME/.config/starship.toml"
 cp -f "$REPO_ROOT/config/btop/themes/sakura-night.theme" "$HOME/.config/btop/themes/sakura-night.theme"
 sed "s|__HOME__|$HOME|g" "$REPO_ROOT/config/btop/btop.conf" > "$HOME/.config/btop/btop.conf"
 sed "s|__HOME__|$HOME|g" "$REPO_ROOT/config/fastfetch/config.jsonc" > "$HOME/.config/fastfetch/config.jsonc"
+sed "s|__HOME__|$HOME|g" "$REPO_ROOT/config/flameshot/flameshot.ini" > "$HOME/.config/flameshot/flameshot.ini"
 cp -f "$REPO_ROOT/config/cava/config" "$HOME/.config/cava/config"
 cp -f "$REPO_ROOT/config/gtk-3.0/gtk.css" "$HOME/.config/gtk-3.0/gtk.css"
 cp -f "$REPO_ROOT/config/gtk-3.0/settings.ini" "$HOME/.config/gtk-3.0/settings.ini"
@@ -214,7 +260,6 @@ ln -sf "$HOME/.local/share/themes/Catppuccin-Mocha-Pink/gtk-4.0/gtk.css" "$HOME/
 ln -sf "$HOME/.local/share/themes/Catppuccin-Mocha-Pink/gtk-4.0/gtk-dark.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
 ln -sfn "$HOME/.local/share/themes/Catppuccin-Mocha-Pink/gtk-4.0/assets" "$HOME/.config/gtk-4.0/assets"
 
-# Set Kitty as default XFCE terminal + desktop files
 cat > "$HOME/.config/xfce4/helpers.rc" << 'EOF'
 TerminalEmulator=kitty
 EOF
@@ -249,8 +294,8 @@ EOF
 cat > "$HOME/.local/share/applications/sakura-launcher.desktop" << EOF
 [Desktop Entry]
 Type=Application
-Name=Sakura Launcher
-Comment=Frosted glass anime app launcher
+Name=Quick App Launcher (Super+Space)
+Comment=Instant fuzzy app search, math & commands
 Exec=$HOME/.local/bin/sakura-launcher
 Icon=sakura-launcher
 Terminal=false
@@ -260,8 +305,8 @@ EOF
 cat > "$HOME/.local/share/applications/sakura-fx-toggle.desktop" << EOF
 [Desktop Entry]
 Type=Application
-Name=Midnight Sakura Control Center
-Comment=Visual modes, wallpapers, volume, brightness, and blur sliders
+Name=Control Center (Super+A)
+Comment=Visual modes, volume, brightness, blur & wallpapers
 Exec=$HOME/.local/bin/sakura-control
 Icon=sakura-fx
 Terminal=false
@@ -270,7 +315,7 @@ EOF
 
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
-# Autostart entries
+rm -f "$HOME/.config/autostart/sakura-hud.desktop"
 cat > "$HOME/.config/autostart/picom.desktop" << EOF
 [Desktop Entry]
 Type=Application
@@ -280,6 +325,28 @@ Exec=$HOME/.local/bin/picom --config $HOME/.config/picom/picom.conf
 OnlyShowIn=XFCE;
 X-GNOME-Autostart-enabled=true
 Hidden=false
+EOF
+
+cat > "$HOME/.config/autostart/sakura-ui.desktop" << EOF
+[Desktop Entry]
+Type=Application
+Name=Midnight Sakura UI Daemon
+Comment=Instant Launcher, Control Center, and Desktop Anime HUD
+Exec=$HOME/.local/bin/sakura-ui-daemon
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+EOF
+
+cat > "$HOME/.config/autostart/sakura-alttab.desktop" << EOF
+[Desktop Entry]
+Type=Application
+Name=Midnight Sakura Alt+Tab Switcher
+Comment=Live window thumbnail switcher for Alt+Tab
+Exec=$HOME/.local/bin/sakura-alttab
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+Terminal=false
 EOF
 
 cat > "$HOME/.config/autostart/sakura-petals.desktop" << EOF
@@ -293,18 +360,6 @@ X-GNOME-Autostart-enabled=true
 Terminal=false
 EOF
 
-cat > "$HOME/.config/autostart/sakura-hud.desktop" << EOF
-[Desktop Entry]
-Type=Application
-Name=Sakura HUD
-Comment=Midnight Sakura frosted glass desktop widget
-Exec=$HOME/.local/bin/sakura-hud
-OnlyShowIn=XFCE;
-X-GNOME-Autostart-enabled=true
-Terminal=false
-EOF
-
-# Idempotent ~/.bashrc integration block
 touch "$HOME/.bashrc"
 sed -i '/# >>> midnight-sakura >>>/,/# <<< midnight-sakura <<</d' "$HOME/.bashrc"
 cat >> "$HOME/.bashrc" << 'EOF'
@@ -331,16 +386,18 @@ command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 # <<< midnight-sakura <<<
 EOF
 
-# 7. Apply XFCE settings & start Midnight Sakura FX
-echo "[7/7] Applying XFCE layout and launching Midnight Sakura..."
+# 8. Apply XFCE settings & start Midnight Sakura FX
+echo "[8/8] Applying XFCE layout and launching Midnight Sakura..."
 bash "$REPO_ROOT/scripts/apply-xfce.sh" "$HOME/Pictures/wallpapers/sakura-moonlight-girl.jpg"
 if [ -n "${DISPLAY:-}" ]; then
   pkill -x picom 2>/dev/null || true
+  pkill -x sakura-alttab 2>/dev/null || true
   "$HOME/.local/bin/sakura-fx-ctl" full || true
 fi
 
 echo "============================================================"
 echo "  Midnight Sakura installed! Open Kitty to see fastfetch & prompt."
 echo "  Shortcuts: Super+Space (Launcher) | Super+A (Control Center)"
-echo "  Modes:     sakura-fx-ctl {full|chill|petals-above|ros}"
+echo "             Super+Shift+S / Print (Flameshot) | Alt+Tab (Previews)"
+echo "  Modes:     sakura-fx-ctl {full|chill|petals-above|perf}"
 echo "============================================================"

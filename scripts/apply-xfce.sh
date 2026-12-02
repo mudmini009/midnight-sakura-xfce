@@ -50,12 +50,14 @@ xfconf-query -c xfwm4 -p /general/workspace_count -n -t int -s 4 2>/dev/null || 
 xfconf-query -c xfwm4 -p /general/workspace_names -n -t string -s "一" -t string -s "二" -t string -s "三" -t string -s "四" -a 2>/dev/null || \
   xfconf-query -c xfwm4 -p /general/workspace_names -t string -s "一" -t string -s "二" -t string -s "三" -t string -s "四" -a
 
-# 3. Notifications & Desktop Icons
+# 3. Notifications, Thunar & Desktop Icons
 xfconf-query -c xfce4-notifyd -p /theme -n -t string -s "Default" 2>/dev/null || xfconf-query -c xfce4-notifyd -p /theme -s "Default"
 xfconf-query -c xfce4-notifyd -p /do-fadeout -n -t bool -s true 2>/dev/null || xfconf-query -c xfce4-notifyd -p /do-fadeout -s true
 xfconf-query -c xfce4-notifyd -p /initial-opacity -n -t double -s 0.94 2>/dev/null || xfconf-query -c xfce4-notifyd -p /initial-opacity -s 0.94
 xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -n -t uint -s 40 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -s 40
 xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-filesystem -n -t bool -s false 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-filesystem -s false
+xfconf-query -c thunar -p /misc-full-path-in-title -n -t bool -s true 2>/dev/null || xfconf-query -c thunar -p /misc-full-path-in-title -s true
+xfconf-query -c thunar -p /misc-middle-click-in-tab -n -t bool -s true 2>/dev/null || xfconf-query -c thunar -p /misc-middle-click-in-tab -s true
 
 # 4. Wallpaper across ALL connected monitors & workspaces
 if [ -f "$WALL" ]; then
@@ -68,12 +70,11 @@ cp -f "$REPO_ROOT/config/xfce4/whiskermenu.rc" "$HOME/.config/xfce4/panel/whiske
 cp -f "$HOME/.local/share/applications/sakura-launcher.desktop" "$HOME/.config/xfce4/panel/launcher-12/sakura-launcher.desktop"
 cp -f "$HOME/.local/share/applications/sakura-fx-toggle.desktop" "$HOME/.config/xfce4/panel/launcher-13/sakura-fx-toggle.desktop"
 
-# Auto-build portable docklike pinned list from installed apps
 PINNED="sakura-launcher;kitty;"
-for app in brave-browser firefox chromium google-chrome discord xfce4-file-manager thunar btop xfce4-settings-manager; do
+for app in brave-browser firefox chromium google-chrome discord xfce4-file-manager thunar btop flameshot org.flameshot.Flameshot xfce4-settings-manager; do
   if [ -f "/usr/share/applications/${app}.desktop" ] || [ -f "$HOME/.local/share/applications/${app}.desktop" ]; then
-    # Avoid duplicate file manager entries
     if [ "$app" = "thunar" ] && [[ "$PINNED" == *"xfce4-file-manager;"* ]]; then continue; fi
+    if [ "$app" = "org.flameshot.Flameshot" ] && [[ "$PINNED" == *"flameshot;"* ]]; then continue; fi
     PINNED="${PINNED}${app};"
   fi
 done
@@ -134,17 +135,24 @@ else
   xfconf-query -c xfce4-panel -p /panels -n -t int -s 0 -a 2>/dev/null || xfconf-query -c xfce4-panel -p /panels -t int -s 0 -a
 fi
 
-# 6. Shortcuts for Kitty, Sakura Launcher, and Control Center
+# 6. Shortcuts: hand Alt+Tab to sakura-alttab, bind Kitty, Launcher, Control Center & Flameshot!
+xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Alt>Tab" -r 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Alt><Shift>Tab" -r 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Alt>space" -r 2>/dev/null || true
+
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary><Alt>t" -n -t string -s "$HOME/.local/bin/kitty" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary><Alt>t" -s "$HOME/.local/bin/kitty"
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>Return" -n -t string -s "$HOME/.local/bin/kitty" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>Return" -s "$HOME/.local/bin/kitty"
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>space" -n -t string -s "$HOME/.local/bin/sakura-launcher" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>space" -s "$HOME/.local/bin/sakura-launcher"
-xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Alt>space" -n -t string -s "$HOME/.local/bin/sakura-launcher" 2>/dev/null || \
-  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Alt>space" -s "$HOME/.local/bin/sakura-launcher"
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>a" -n -t string -s "$HOME/.local/bin/sakura-control" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>a" -s "$HOME/.local/bin/sakura-control"
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Shift><Super>s" -n -t string -s "flameshot gui" 2>/dev/null || \
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Shift><Super>s" -s "flameshot gui"
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/Print" -n -t string -s "flameshot gui" 2>/dev/null || \
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/Print" -s "flameshot gui"
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Shift>Print" -n -t string -s "flameshot gui" 2>/dev/null || \
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Shift>Print" -s "flameshot gui"
 
-# Restart panel & apply theme cleanly
 xfce4-panel -r >/dev/null 2>&1 &

@@ -10,13 +10,35 @@ notify() {
   notify-send -i sakura-menu "Midnight Sakura" "$1" 2>/dev/null || true
 }
 
-hud_running() {
-  systemctl --user is-active --quiet sakura-hud.service 2>/dev/null && return 0
+ui_running() {
+  systemctl --user is-active --quiet sakura-ui.service 2>/dev/null && return 0
+  [ -S "${XDG_RUNTIME_DIR:-/tmp}/sakura-ui.sock" ] && pgrep -f "[s]akura-ui-daemon" >/dev/null 2>&1 && return 0
   return 1
 }
 
 petals_running() {
   pgrep -x sakura-petals >/dev/null 2>&1
+}
+
+start_ui() {
+  if ! ui_running; then
+    systemctl --user reset-failed sakura-ui.service 2>/dev/null || true
+    systemd-run --user --unit=sakura-ui --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-ui-daemon" "${1:-}" >/dev/null 2>&1
+  fi
+}
+
+start_hud() {
+  if ! ui_running; then
+    start_ui
+  else
+    "$HOME/.local/bin/sakura-toggle" hud-show >/dev/null 2>&1 || true
+  fi
+}
+
+stop_hud() {
+  if ui_running; then
+    "$HOME/.local/bin/sakura-toggle" hud-hide >/dev/null 2>&1 || true
+  fi
 }
 
 start_petals() {
@@ -36,15 +58,11 @@ stop_petals() {
   pkill -x sakura-petals 2>/dev/null || true
 }
 
-start_hud() {
-  if ! hud_running; then
-    systemctl --user reset-failed sakura-hud.service 2>/dev/null || true
-    systemd-run --user --unit=sakura-hud --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-hud" >/dev/null 2>&1
+start_alttab() {
+  if ! pgrep -x sakura-alttab >/dev/null 2>&1; then
+    systemctl --user reset-failed sakura-alttab.service 2>/dev/null || true
+    systemd-run --user --unit=sakura-alttab --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-alttab" >/dev/null 2>&1
   fi
-}
-
-stop_hud() {
-  systemctl --user stop sakura-hud.service 2>/dev/null || true
 }
 
 start_picom() {
@@ -57,8 +75,10 @@ start_picom() {
 set_wallpaper() {
   local wall="$1"
   [ -f "$wall" ] || { echo "Wallpaper not found: $wall" >&2; exit 1; }
-  for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E "last-image$|image-path$"); do
-    xfconf-query -c xfce4-desktop -p "$prop" -s "$wall" 2>/dev/null || true
+  local props
+  props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E "last-image$|image-path$" || true)
+  for prop in $props; do
+    xfconf-query -c xfce4-desktop -p "$prop" -s "$wall" 2>/dev/null &
   done
   local mons
   mons=$(xrandr --query 2>/dev/null | awk '/ connected/{print $1}' || true)
@@ -66,11 +86,10 @@ set_wallpaper() {
     local mkey="monitor${mon#monitor}"
     for ws in workspace0 workspace1 workspace2 workspace3; do
       xfconf-query -c xfce4-desktop -p "/backdrop/screen0/$mkey/$ws/last-image" -n -t string -s "$wall" 2>/dev/null || \
-      xfconf-query -c xfce4-desktop -p "/backdrop/screen0/$mkey/$ws/last-image" -s "$wall" 2>/dev/null || true
-      xfconf-query -c xfce4-desktop -p "/backdrop/screen0/$mkey/$ws/image-style" -n -t int -s 5 2>/dev/null || \
-      xfconf-query -c xfce4-desktop -p "/backdrop/screen0/$mkey/$ws/image-style" -s 5 2>/dev/null || true
+      xfconf-query -c xfce4-desktop -p "/backdrop/screen0/$mkey/$ws/last-image" -s "$wall" 2>/dev/null &
     done
   done
+  wait || true
   xfdesktop --reload 2>/dev/null || true
 }
 
@@ -87,36 +106,34 @@ case "${1:-status}" in
   petals-above)
     stop_petals
     start_picom
+    start_alttab
     start_hud
     start_petals "--above"
     notify "Sakura Petals floating above all windows 🌸"
     ;;
   hud)
-    if hud_running; then
-      stop_hud
-      notify "Anime Desktop HUD hidden"
-    else
-      start_hud
-      notify "Anime Desktop HUD enabled ✨"
-    fi
+    "$HOME/.local/bin/sakura-toggle" hud-show >/dev/null 2>&1 || start_hud
+    notify "Anime Desktop HUD enabled ✨"
     ;;
   chill)
     start_picom
+    start_alttab
     stop_petals
     start_hud
-    notify "Chill Mode: Animated Blur + HUD (Petals paused)"
+    notify "Minimal HUD Mode: Blur + HUD (Petals paused)"
     ;;
   full)
     start_picom
+    start_alttab
     stop_petals
     start_hud
     start_petals
-    notify "Full Midnight Sakura Mode active 🌸✨"
+    notify "Full Visuals active 🌸✨"
     ;;
-  ros)
+  perf|ros)
     stop_petals
     stop_hud
-    notify "ROS Performance Mode: Petals & HUD paused ⚡"
+    notify "Performance Mode: Petals & HUD paused ⚡"
     ;;
   control)
     exec "$HOME/.local/bin/sakura-control"
@@ -127,26 +144,26 @@ case "${1:-status}" in
     notify "Wallpaper updated 🌸"
     ;;
   toggle)
-    if petals_running && hud_running; then
+    if petals_running; then
       stop_petals
-      notify "Chill Mode: HUD only (Petals paused)"
-    elif hud_running; then
-      stop_hud
-      notify "ROS Performance Mode: Petals & HUD paused ⚡"
+      start_hud
+      notify "Minimal HUD Mode (Petals paused)"
     else
       start_picom
+      start_alttab
       start_hud
       start_petals
-      notify "Full Midnight Sakura Mode active 🌸✨"
+      notify "Full Visuals active 🌸✨"
     fi
     ;;
   status)
-    echo "picom:  $(pgrep -ax picom || echo stopped)"
-    echo "petals: $(pgrep -ax sakura-petals || echo stopped)"
-    echo "hud:    $(systemctl --user is-active sakura-hud.service 2>/dev/null || echo stopped)"
+    echo "picom:   $(pgrep -ax picom || echo stopped)"
+    echo "alttab:  $(pgrep -ax sakura-alttab || echo stopped)"
+    echo "petals:  $(pgrep -ax sakura-petals || echo stopped)"
+    echo "ui:      $(systemctl --user is-active sakura-ui.service 2>/dev/null || echo stopped)"
     ;;
   *)
-    echo "Usage: sakura-fx-ctl {full|chill|petals|petals-above|hud|ros|control|wallpaper|toggle|status}"
+    echo "Usage: sakura-fx-ctl {full|chill|petals|petals-above|hud|perf|control|wallpaper|toggle|status}"
     exit 1
     ;;
 esac
