@@ -349,19 +349,25 @@ static gboolean on_draw(GtkWidget *w, cairo_t *cr, gpointer data) {
         gboolean active = (i == sel_idx);
 
         /* Card frame */
-        rounded_rect(cr, cx, cy, CARD_W, CARD_H, 13.0);
+        rounded_rect(cr, cx, cy, CARD_W, CARD_H, 12.0);
         if (active) {
-            cairo_set_source_rgba(cr, 1.0, 0.52, 0.72, 0.20);
+            cairo_set_source_rgba(cr, 0.135, 0.082, 0.165, 0.96);
             cairo_fill_preserve(cr);
             cairo_set_source_rgba(cr, 1.0, 0.52, 0.72, 0.92);
-            cairo_set_line_width(cr, 2.0);
+            cairo_set_line_width(cr, 1.8);
+            cairo_stroke(cr);
+
+            /* Top active indicator bar */
+            rounded_rect(cr, cx + (CARD_W - 44.0) * 0.5, cy - 0.5, 44.0, 2.8, 1.4);
+            cairo_set_source_rgba(cr, 1.0, 0.52, 0.72, 0.98);
+            cairo_fill(cr);
         } else {
-            cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 0.04);
+            cairo_set_source_rgba(cr, 0.082, 0.059, 0.110, 0.92);
             cairo_fill_preserve(cr);
-            cairo_set_source_rgba(cr, 1.0, 0.52, 0.72, 0.16);
+            cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 0.08);
             cairo_set_line_width(cr, 1.0);
+            cairo_stroke(cr);
         }
-        cairo_stroke(cr);
 
         /* Live Thumbnail Preview */
         double tx = cx + 10.0;

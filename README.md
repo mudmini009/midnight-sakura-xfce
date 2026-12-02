@@ -131,16 +131,7 @@ When a touchpad is detected, `./install.sh` offers to install `winpad-x11` and c
 ./install.sh --with-winpad
 ```
 
----
-
-## 📋 Quick Details (for `r/unixporn` Posts)
-
-- **Distro / DE:** Xubuntu 22.04 LTS · XFCE4 (X11)
-- **WM Theme:** Custom `Midnight-Sakura` SVG XFWM4 (`34×30` buttons, hover-to-focus enabled)
-- **GTK / Icons / Cursor:** `Catppuccin-Mocha-Pink` · `Papirus-Sakura-Dark` · `Oreo-Spark-Pink`
-- **Compositor:** Picom GLX (`dual_kawase` blur + smooth spring open/close animations)
-- **Terminal / Prompt / Tools:** Kitty · Starship · Fastfetch · btop++ · Cava · Flameshot
-- **Custom C & Python Stack:** `sakura-alttab`, `sakura-petals`, `sakura-ui-daemon`, and optional `winpad-x11` (`theme = sakura`)
+- **`winpad-x11` Companion Pairing:** Tested natively with [winpad-x11](https://github.com/mudmini009/winpad-x11) (`theme = sakura`).
 
 ---
 

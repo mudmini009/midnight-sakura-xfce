@@ -565,7 +565,7 @@ class SakuraStats:
 
 
 class SakuraHUD(Gtk.Window):
-    W, H = 344, 250
+    W, H = 344, 258
 
     def __init__(self, stats, mon_idx=0):
         super().__init__(title="Sakura HUD")
@@ -678,9 +678,9 @@ class SakuraHUD(Gtk.Window):
         cr.set_source_rgba(*col_rgba)
         cr.stroke()
 
-        self.draw_text(cr, center_txt, cx - 26, cy - 8, "Poppins Bold 9.5", (0.96, 0.93, 0.95, 0.95), max_w=52, align=Pango.Alignment.CENTER)
-        self.draw_text(cr, title, cx - 34, cy + r + 8, "Poppins SemiBold 8", (0.68, 0.62, 0.72, 0.92), max_w=68, align=Pango.Alignment.CENTER)
-        self.draw_text(cr, sub_txt, cx - 34, cy + r + 22, "JetBrainsMono Nerd Font 7.5", (0.54, 0.49, 0.58, 0.85), max_w=68, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, center_txt, cx - 26, cy - 8, "Poppins Bold 9.5", (0.96, 0.93, 0.95, 0.96), max_w=52, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, title, cx - 34, cy + r + 8, "Poppins SemiBold 8", (0.76, 0.70, 0.80, 0.94), max_w=68, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, sub_txt, cx - 34, cy + r + 22, "JetBrainsMono Nerd Font 7.5", (0.64, 0.58, 0.68, 0.92), max_w=68, align=Pango.Alignment.CENTER)
 
     def on_draw(self, _w, cr):
         cr.set_operator(cairo.OPERATOR_CLEAR)
@@ -724,14 +724,14 @@ class SakuraHUD(Gtk.Window):
         self.draw_gauge(cr, 172, cy, 24, self.stats.ram_pct, (0.77, 0.61, 0.97, 0.95), "RAM", f"{self.stats.ram_pct:.0f}%", f"{self.stats.ram_used_g:.1f}G")
         self.draw_gauge(cr, 276, cy, 24, self.stats.gpu_util, (0.58, 0.72, 1.00, 0.95), "GPU", f"{self.stats.gpu_util:.0f}%", self.stats.gpu_sub)
 
-        self.rounded_rect(cr, 18, 210, self.W - 36, 26, 9)
-        cr.set_source_rgba(0.082, 0.059, 0.110, 0.92)
+        self.rounded_rect(cr, 18, 210, self.W - 36, 28, 9)
+        cr.set_source_rgba(0.082, 0.059, 0.110, 0.94)
         cr.fill_preserve()
-        cr.set_source_rgba(1.0, 1.0, 1.0, 0.06)
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.065)
         cr.set_line_width(1.0)
         cr.stroke()
-        self.draw_text(cr, self.stats.media_str, 26, 215, "JetBrainsMono Nerd Font 8", (0.76, 0.70, 0.80, 0.90), max_w=self.W - 52, align=Pango.Alignment.CENTER)
-        self.draw_text(cr, "made by mudmini009", self.W - 104, self.H - 13, "Poppins 6.2", (0.96, 0.93, 0.95, 0.14))
+        self.draw_text(cr, self.stats.media_str, 26, 216, "Poppins Medium 8.5", (0.82, 0.76, 0.86, 0.92), max_w=self.W - 52, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, "made by mudmini009", self.W - 102, self.H - 13, "Poppins 6.2", (0.96, 0.93, 0.95, 0.14))
         return False
 
 

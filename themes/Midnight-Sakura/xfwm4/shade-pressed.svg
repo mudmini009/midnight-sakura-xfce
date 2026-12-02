@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="34" height="30" viewBox="0 0 34 30">
   <defs>
   <linearGradient id="tbAct" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#1e1125"/>
-    <stop offset="100%" stop-color="#130b18"/>
+    <stop offset="0%" stop-color="#120d17"/>
+    <stop offset="100%" stop-color="#0d0911"/>
   </linearGradient>
   <linearGradient id="tbIn" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#150d1a"/>
-    <stop offset="100%" stop-color="#100914"/>
+    <stop offset="0%" stop-color="#0d0911"/>
+    <stop offset="100%" stop-color="#0a070d"/>
   </linearGradient>
 </defs>
   <rect width="34" height="30" fill="url(#tbAct)"/>
-  <rect width="34" height="1" fill="#ff85b8" fill-opacity="0.28"/>
+  <rect width="34" height="1" fill="#ffffff" fill-opacity="0.07"/>
   <rect x="4" y="4" width="26" height="22" rx="7" fill="#ff85b8" fill-opacity="0.66" stroke="#ff85b8" stroke-width="1.0" stroke-opacity="0.98"/>
   <path d="M 12.5,17 L 17,12 L 21.5,17" fill="none" stroke="#f5c2de" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1.0"/>
 </svg>
