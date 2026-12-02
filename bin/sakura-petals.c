@@ -1,21 +1,30 @@
 /*
  * sakura-petals.c — Per-monitor click-through falling cherry blossoms & sparkles.
- * Features subtle petal shading, independent multi-monitor windows,
- * and automatic pause when a fullscreen window is active.
+ * Supports instant zero-restart mode switching via POSIX signals:
+ *   SIGUSR1 = pause & hide (0% CPU)
+ *   SIGUSR2 = desktop background layer (keep_below, full petals + sparkles)
+ *   SIGHUP  = light overlay above windows (keep_above, sparse 8 petals for silky FPS)
  */
 #include <gtk/gtk.h>
 #include <gdk/gdkx.h>
 #include <cairo.h>
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
+#include <fcntl.h>
 #include <math.h>
+#include <signal.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 
-#define PETALS_PER_MON 24
-#define SPARKLES_PER_MON 12
-#define TARGET_FPS 24
+#define MAX_PETALS 18
+#define MAX_SPARKLES 8
+#define OVERLAY_PETALS 8
+#define FPS_DESKTOP 24
+#define FPS_ABOVE 20
 #define MAX_MONITORS 6
 
 typedef struct {
@@ -39,28 +48,84 @@ typedef struct {
 typedef struct {
     GtkWidget *win;
     int w, h;
-    Petal petals[PETALS_PER_MON];
-    Sparkle sparkles[SPARKLES_PER_MON];
+    Petal petals[MAX_PETALS];
+    Sparkle sparkles[MAX_SPARKLES];
 } MonOverlay;
 
 static MonOverlay mons[MAX_MONITORS];
 static int n_mons = 0;
 static double global_t = 0.0;
 static gboolean paused_fullscreen = FALSE;
+static gboolean paused_manual = FALSE;
+static gboolean above_mode = FALSE;
+static int active_petals = MAX_PETALS;
+static int active_sparkles = MAX_SPARKLES;
+static int active_fps = FPS_DESKTOP;
+static guint tick_timer_id = 0;
+static int sig_pipe[2] = {-1, -1};
+
 static Atom atom_active_win = None;
 static Atom atom_wm_state = None;
 static Atom atom_fullscreen = None;
 
 static const double PALETTE[4][6] = {
-    /* tip rgb, base rgb */
-    {1.00, 0.78, 0.89,  0.96, 0.36, 0.63}, /* vivid sakura */
-    {1.00, 0.86, 0.94,  0.98, 0.56, 0.78}, /* soft blossom */
-    {0.99, 0.84, 0.96,  0.88, 0.54, 0.82}, /* rose orchid */
-    {0.91, 0.82, 1.00,  0.68, 0.48, 0.94}  /* twilight lavender */
+    {1.00, 0.78, 0.89,  0.96, 0.36, 0.63},
+    {1.00, 0.86, 0.94,  0.98, 0.56, 0.78},
+    {0.99, 0.84, 0.96,  0.88, 0.54, 0.82},
+    {0.91, 0.82, 1.00,  0.68, 0.48, 0.94}
 };
 
 static double randf(double lo, double hi) {
     return lo + ((double)rand() / (double)RAND_MAX) * (hi - lo);
+}
+
+static void write_state_file(const char *val) {
+    const char *home = getenv("HOME");
+    if (!home) return;
+    char dir[512], path[560];
+    snprintf(dir, sizeof(dir), "%s/.local/state/sakura", home);
+    mkdir(dir, 0755);
+    snprintf(path, sizeof(path), "%s/petals_state", dir);
+    FILE *f = fopen(path, "w");
+    if (f) {
+        fputs(val, f);
+        fputc('\n', f);
+        fclose(f);
+    }
+}
+
+static void set_click_through(GtkWidget *win) {
+    GdkWindow *gdk_win = gtk_widget_get_window(win);
+    if (!gdk_win) return;
+    cairo_region_t *empty = cairo_region_create();
+    gdk_window_input_shape_combine_region(gdk_win, empty, 0, 0);
+    cairo_region_destroy(empty);
+}
+
+static void update_visibility_and_layer(void) {
+    gboolean show = (!paused_manual && !paused_fullscreen);
+    for (int mi = 0; mi < n_mons; mi++) {
+        GtkWidget *win = mons[mi].win;
+        if (!show) {
+            gtk_widget_hide(win);
+            continue;
+        }
+        if (above_mode) {
+            gtk_window_set_keep_below(GTK_WINDOW(win), FALSE);
+            gtk_window_set_keep_above(GTK_WINDOW(win), TRUE);
+        } else {
+            gtk_window_set_keep_above(GTK_WINDOW(win), FALSE);
+            gtk_window_set_keep_below(GTK_WINDOW(win), TRUE);
+        }
+        gtk_widget_show_all(win);
+        set_click_through(win);
+        GdkWindow *gw = gtk_widget_get_window(win);
+        if (gw) {
+            if (above_mode) gdk_window_raise(gw);
+            else gdk_window_lower(gw);
+        }
+        gtk_widget_queue_draw(win);
+    }
 }
 
 static gboolean check_active_fullscreen(void) {
@@ -105,13 +170,11 @@ static gboolean check_active_fullscreen(void) {
 
 static gboolean on_fs_poll(gpointer user_data) {
     (void)user_data;
+    if (paused_manual) return G_SOURCE_CONTINUE;
     gboolean fs = check_active_fullscreen();
     if (fs != paused_fullscreen) {
         paused_fullscreen = fs;
-        for (int mi = 0; mi < n_mons; mi++) {
-            if (paused_fullscreen) gtk_widget_hide(mons[mi].win);
-            else gtk_widget_show(mons[mi].win);
-        }
+        update_visibility_and_layer();
     }
     return G_SOURCE_CONTINUE;
 }
@@ -121,14 +184,14 @@ static void reset_petal(MonOverlay *m, Petal *p, gboolean random_y) {
     p->y = random_y ? randf(0.0, m->h) : randf(-50.0, -10.0);
     p->prev_x = p->x;
     p->prev_y = p->y;
-    p->vx = randf(-14.0, 22.0);
-    p->vy = randf(26.0, 56.0);
-    p->size = randf(6.5, 13.0);
+    p->vx = randf(-12.0, 20.0);
+    p->vy = randf(26.0, 52.0);
+    p->size = randf(6.5, 12.5);
     p->angle = randf(0.0, M_PI * 2.0);
-    p->spin = randf(-1.5, 1.5);
+    p->spin = randf(-1.4, 1.4);
     p->flutter_phase = randf(0.0, M_PI * 2.0);
-    p->flutter_speed = randf(1.1, 2.3);
-    p->alpha = randf(0.50, 0.88);
+    p->flutter_speed = randf(1.1, 2.2);
+    p->alpha = randf(0.48, 0.84);
     p->color_idx = rand() % 4;
 }
 
@@ -138,11 +201,11 @@ static void reset_sparkle(MonOverlay *m, Sparkle *s, gboolean random_y) {
     s->prev_x = s->x;
     s->prev_y = s->y;
     s->vx = randf(-6.0, 6.0);
-    s->vy = randf(-15.0, -5.0);
-    s->radius = randf(2.0, 4.0);
+    s->vy = randf(-14.0, -5.0);
+    s->radius = randf(2.0, 3.8);
     s->phase = randf(0.0, M_PI * 2.0);
-    s->speed = randf(1.3, 2.8);
-    s->base_alpha = randf(0.24, 0.56);
+    s->speed = randf(1.3, 2.6);
+    s->base_alpha = randf(0.22, 0.50);
 }
 
 static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
@@ -156,7 +219,9 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     cairo_paint(cr);
     cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
 
-    for (int i = 0; i < SPARKLES_PER_MON; i++) {
+    if (paused_manual || paused_fullscreen) return FALSE;
+
+    for (int i = 0; i < active_sparkles; i++) {
         Sparkle *s = &m->sparkles[i];
         double r = s->radius * 3.0;
         if (s->x + r < clip_x1 || s->x - r > clip_x2 || s->y + r < clip_y1 || s->y - r > clip_y2)
@@ -174,7 +239,8 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
         cairo_pattern_destroy(pat);
     }
 
-    for (int i = 0; i < PETALS_PER_MON; i++) {
+    double alpha_scale = above_mode ? 0.78 : 1.0;
+    for (int i = 0; i < active_petals; i++) {
         Petal *p = &m->petals[i];
         double sz = p->size;
         double pad = sz * 1.45;
@@ -182,6 +248,7 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
             continue;
         double tilt = 0.45 + 0.55 * fabs(cos(global_t * p->flutter_speed + p->flutter_phase));
         const double *c = PALETTE[p->color_idx];
+        double pa = p->alpha * alpha_scale;
 
         cairo_save(cr);
         cairo_translate(cr, p->x, p->y);
@@ -196,13 +263,13 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
         cairo_close_path(cr);
 
         cairo_pattern_t *pg = cairo_pattern_create_linear(0.0, -sz, 0.0, sz);
-        cairo_pattern_add_color_stop_rgba(pg, 0.0, c[0], c[1], c[2], p->alpha);
-        cairo_pattern_add_color_stop_rgba(pg, 1.0, c[3], c[4], c[5], p->alpha * 0.95);
+        cairo_pattern_add_color_stop_rgba(pg, 0.0, c[0], c[1], c[2], pa);
+        cairo_pattern_add_color_stop_rgba(pg, 1.0, c[3], c[4], c[5], pa * 0.95);
         cairo_set_source(cr, pg);
         cairo_fill_preserve(cr);
         cairo_pattern_destroy(pg);
 
-        cairo_set_source_rgba(cr, 1.0, 0.92, 0.96, p->alpha * 0.35);
+        cairo_set_source_rgba(cr, 1.0, 0.92, 0.96, pa * 0.35);
         cairo_set_line_width(cr, 0.75);
         cairo_stroke(cr);
 
@@ -212,49 +279,53 @@ static gboolean on_draw(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     return FALSE;
 }
 
-static void queue_box(MonOverlay *m, double x, double y, double pad) {
-    int ix = (int)floor(x - pad);
-    int iy = (int)floor(y - pad);
-    int iw = (int)ceil(pad * 2.0) + 2;
-    int ih = iw;
-    if (ix < 0) { iw += ix; ix = 0; }
-    if (iy < 0) { ih += iy; iy = 0; }
-    if (ix + iw > m->w) iw = m->w - ix;
-    if (iy + ih > m->h) ih = m->h - iy;
-    if (iw > 0 && ih > 0) gtk_widget_queue_draw_area(m->win, ix, iy, iw, ih);
+static void add_box(cairo_region_t *reg, MonOverlay *m, double x, double y, double pad) {
+    cairo_rectangle_int_t rc;
+    rc.x = (int)floor(x - pad);
+    rc.y = (int)floor(y - pad);
+    rc.width = (int)ceil(pad * 2.0) + 2;
+    rc.height = rc.width;
+    if (rc.x < 0) { rc.width += rc.x; rc.x = 0; }
+    if (rc.y < 0) { rc.height += rc.y; rc.y = 0; }
+    if (rc.x + rc.width > m->w) rc.width = m->w - rc.x;
+    if (rc.y + rc.height > m->h) rc.height = m->h - rc.y;
+    if (rc.width > 0 && rc.height > 0) cairo_region_union_rectangle(reg, &rc);
 }
 
 static gboolean on_tick(gpointer data) {
     (void)data;
-    if (paused_fullscreen) return G_SOURCE_CONTINUE;
+    if (paused_manual || paused_fullscreen) return G_SOURCE_CONTINUE;
 
-    double dt = 1.0 / (double)TARGET_FPS;
+    double dt = 1.0 / (double)active_fps;
     global_t += dt;
-    double wind = 13.0 * sin(global_t * 0.35) + 5.0 * cos(global_t * 0.7);
+    double wind = 12.0 * sin(global_t * 0.35) + 4.5 * cos(global_t * 0.7);
 
     for (int mi = 0; mi < n_mons; mi++) {
         MonOverlay *m = &mons[mi];
-        for (int i = 0; i < PETALS_PER_MON; i++) {
+        GdkWindow *gw = gtk_widget_get_window(m->win);
+        cairo_region_t *dirty = gw ? cairo_region_create() : NULL;
+
+        for (int i = 0; i < active_petals; i++) {
             Petal *p = &m->petals[i];
             double pad = p->size * 1.5;
-            queue_box(m, p->prev_x, p->prev_y, pad);
+            if (dirty) add_box(dirty, m, p->prev_x, p->prev_y, pad);
             p->prev_x = p->x;
             p->prev_y = p->y;
 
-            double sway = 14.0 * sin(global_t * p->flutter_speed + p->flutter_phase);
+            double sway = 13.0 * sin(global_t * p->flutter_speed + p->flutter_phase);
             p->x += (p->vx + wind + sway) * dt;
             p->y += p->vy * dt;
             p->angle += p->spin * dt;
             if (p->y > m->h + 40.0 || p->x < -60.0 || p->x > m->w + 60.0) {
                 reset_petal(m, p, FALSE);
             }
-            queue_box(m, p->x, p->y, pad);
+            if (dirty) add_box(dirty, m, p->x, p->y, pad);
         }
 
-        for (int i = 0; i < SPARKLES_PER_MON; i++) {
+        for (int i = 0; i < active_sparkles; i++) {
             Sparkle *s = &m->sparkles[i];
             double pad = s->radius * 3.2;
-            queue_box(m, s->prev_x, s->prev_y, pad);
+            if (dirty) add_box(dirty, m, s->prev_x, s->prev_y, pad);
             s->prev_x = s->x;
             s->prev_y = s->y;
 
@@ -263,25 +334,86 @@ static gboolean on_tick(gpointer data) {
             if (s->y < -30.0) reset_sparkle(m, s, FALSE);
             if (s->x < -30.0) s->x = m->w + 20.0;
             if (s->x > m->w + 30.0) s->x = -20.0;
-            queue_box(m, s->x, s->y, pad);
+            if (dirty) add_box(dirty, m, s->x, s->y, pad);
+        }
+
+        if (dirty) {
+            if (!cairo_region_is_empty(dirty)) {
+                gdk_window_invalidate_region(gw, dirty, FALSE);
+            }
+            cairo_region_destroy(dirty);
         }
     }
 
     return G_SOURCE_CONTINUE;
 }
 
-static void set_click_through(GtkWidget *win) {
-    GdkWindow *gdk_win = gtk_widget_get_window(win);
-    if (!gdk_win) return;
-    cairo_region_t *empty = cairo_region_create();
-    gdk_window_input_shape_combine_region(gdk_win, empty, 0, 0);
-    cairo_region_destroy(empty);
+static void restart_tick_timer(void) {
+    if (tick_timer_id) {
+        g_source_remove(tick_timer_id);
+        tick_timer_id = 0;
+    }
+    if (!paused_manual) {
+        tick_timer_id = g_timeout_add(1000 / active_fps, on_tick, NULL);
+    }
+}
+
+static void apply_mode_char(char c) {
+    if (c == '0') {
+        paused_manual = TRUE;
+        write_state_file("off");
+    } else if (c == '1') {
+        paused_manual = FALSE;
+        above_mode = FALSE;
+        active_petals = MAX_PETALS;
+        active_sparkles = MAX_SPARKLES;
+        active_fps = FPS_DESKTOP;
+        write_state_file("desktop");
+    } else if (c == '2') {
+        paused_manual = FALSE;
+        above_mode = TRUE;
+        active_petals = OVERLAY_PETALS;
+        active_sparkles = 0;
+        active_fps = FPS_ABOVE;
+        write_state_file("above");
+    }
+    restart_tick_timer();
+    update_visibility_and_layer();
+}
+
+static void on_posix_sig(int sig) {
+    char c = (sig == SIGUSR1) ? '0' : (sig == SIGHUP ? '2' : '1');
+    if (sig_pipe[1] >= 0) {
+        ssize_t r = write(sig_pipe[1], &c, 1);
+        (void)r;
+    }
+}
+
+static gboolean on_sig_pipe(GIOChannel *src, GIOCondition cond, gpointer data) {
+    (void)src; (void)cond; (void)data;
+    char buf[32];
+    ssize_t n = read(sig_pipe[0], buf, sizeof(buf));
+    if (n > 0) {
+        apply_mode_char(buf[n - 1]);
+    }
+    return G_SOURCE_CONTINUE;
 }
 
 int main(int argc, char **argv) {
-    gboolean above_mode = FALSE;
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--above") == 0) above_mode = TRUE;
+        if (strcmp(argv[i], "--above") == 0) {
+            above_mode = TRUE;
+            active_petals = OVERLAY_PETALS;
+            active_sparkles = 0;
+            active_fps = FPS_ABOVE;
+        } else if (strcmp(argv[i], "--paused") == 0) {
+            paused_manual = TRUE;
+        }
+    }
+
+    if (pipe(sig_pipe) == 0) {
+        fcntl(sig_pipe[0], F_SETFL, O_NONBLOCK | O_CLOEXEC);
+        fcntl(sig_pipe[1], F_SETFL, O_NONBLOCK | O_CLOEXEC);
     }
 
     srand((unsigned int)time(NULL));
@@ -301,8 +433,8 @@ int main(int argc, char **argv) {
         MonOverlay *m = &mons[n_mons++];
         m->w = geom.width;
         m->h = geom.height;
-        for (int i = 0; i < PETALS_PER_MON; i++) reset_petal(m, &m->petals[i], TRUE);
-        for (int i = 0; i < SPARKLES_PER_MON; i++) reset_sparkle(m, &m->sparkles[i], TRUE);
+        for (int i = 0; i < MAX_PETALS; i++) reset_petal(m, &m->petals[i], TRUE);
+        for (int i = 0; i < MAX_SPARKLES; i++) reset_sparkle(m, &m->sparkles[i], TRUE);
 
         GtkWidget *win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
         m->win = win;
@@ -313,11 +445,6 @@ int main(int argc, char **argv) {
         gtk_window_set_focus_on_map(GTK_WINDOW(win), FALSE);
         gtk_window_set_skip_taskbar_hint(GTK_WINDOW(win), TRUE);
         gtk_window_set_skip_pager_hint(GTK_WINDOW(win), TRUE);
-        if (above_mode) {
-            gtk_window_set_keep_above(GTK_WINDOW(win), TRUE);
-        } else {
-            gtk_window_set_keep_below(GTK_WINDOW(win), TRUE);
-        }
         gtk_window_set_type_hint(GTK_WINDOW(win), GDK_WINDOW_TYPE_HINT_UTILITY);
         gtk_window_stick(GTK_WINDOW(win));
         gtk_widget_set_app_paintable(win, TRUE);
@@ -330,15 +457,20 @@ int main(int argc, char **argv) {
         g_signal_connect(win, "draw", G_CALLBACK(on_draw), m);
         g_signal_connect(win, "realize", G_CALLBACK(set_click_through), NULL);
         g_signal_connect(win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
-
-        gtk_widget_show_all(win);
-        set_click_through(win);
-        if (!above_mode && gtk_widget_get_window(win)) {
-            gdk_window_lower(gtk_widget_get_window(win));
-        }
     }
 
-    g_timeout_add(1000 / TARGET_FPS, on_tick, NULL);
+    signal(SIGUSR1, on_posix_sig);
+    signal(SIGUSR2, on_posix_sig);
+    signal(SIGHUP, on_posix_sig);
+    if (sig_pipe[0] >= 0) {
+        GIOChannel *ch = g_io_channel_unix_new(sig_pipe[0]);
+        g_io_add_watch(ch, G_IO_IN, on_sig_pipe, NULL);
+        g_io_channel_unref(ch);
+    }
+
+    write_state_file(paused_manual ? "off" : (above_mode ? "above" : "desktop"));
+    update_visibility_and_layer();
+    restart_tick_timer();
     g_timeout_add(1200, on_fs_poll, NULL);
     gtk_main();
     return 0;

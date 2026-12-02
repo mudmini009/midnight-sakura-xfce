@@ -58,7 +58,7 @@ int main(int argc, char **argv) {
     pid_t pid = fork();
     if (pid == 0) {
         setsid();
-        execl(daemon_path, daemon_path, (strcmp(cmd, "hud-hide\n") == 0 ? "--no-hud" : "--bg"), NULL);
+        execl(daemon_path, daemon_path, (strcmp(cmd, "hide-hud\n") == 0 ? "--no-hud" : "--bg"), NULL);
         _exit(1);
     }
 

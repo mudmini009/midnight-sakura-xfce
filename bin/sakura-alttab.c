@@ -132,6 +132,35 @@ static void free_items(void) {
     item_count = 0;
 }
 
+static gboolean is_cyclable_window(WnckWindow *w) {
+    if (!w || wnck_window_is_skip_tasklist(w)) return FALSE;
+    WnckWindowType wt = wnck_window_get_window_type(w);
+    if (wt == WNCK_WINDOW_DESKTOP || wt == WNCK_WINDOW_DOCK || wt == WNCK_WINDOW_SPLASHSCREEN) return FALSE;
+    const char *cls = wnck_window_get_class_group_name(w);
+    if (cls && (strcmp(cls, "Sakura-alttab") == 0 || strcmp(cls, "Sakura-petals") == 0 || strcmp(cls, "Sakura-hud") == 0))
+        return FALSE;
+    return TRUE;
+}
+
+static void add_alt_item(WnckWindow *w) {
+    if (item_count >= MAX_ITEMS) return;
+    AltItem *it = &items[item_count++];
+    memset(it, 0, sizeof(*it));
+    it->win = w;
+    it->minimized = wnck_window_is_minimized(w);
+    const char *nm = wnck_window_get_name(w);
+    snprintf(it->title, sizeof(it->title), "%s", nm ? nm : "Window");
+    WnckWorkspace *ws = wnck_window_get_workspace(w);
+    it->ws_num = ws ? wnck_workspace_get_number(ws) + 1 : 0;
+
+    GdkPixbuf *ic = wnck_window_get_icon(w);
+    if (ic) {
+        g_object_ref(ic);
+        it->icon = ic;
+    }
+    it->thumb = capture_thumb(w);
+}
+
 static void collect_windows(void) {
     free_items();
     WnckScreen *scr = wnck_screen_get_default();
@@ -139,32 +168,16 @@ static void collect_windows(void) {
     GList *stacked = wnck_screen_get_windows_stacked(scr);
     if (!stacked) return;
 
-    /* Iterate backwards so top-most (MRU) window is index 0 */
+    /* Put currently active window at leftmost index 0, then remaining MRU left-to-right */
+    WnckWindow *act = wnck_screen_get_active_window(scr);
+    if (act && is_cyclable_window(act)) {
+        add_alt_item(act);
+    }
+
     for (GList *l = g_list_last(stacked); l && item_count < MAX_ITEMS; l = l->prev) {
         WnckWindow *w = WNCK_WINDOW(l->data);
-        if (wnck_window_is_skip_tasklist(w)) continue;
-        WnckWindowType wt = wnck_window_get_window_type(w);
-        if (wt == WNCK_WINDOW_DESKTOP || wt == WNCK_WINDOW_DOCK || wt == WNCK_WINDOW_SPLASHSCREEN) continue;
-
-        const char *cls = wnck_window_get_class_group_name(w);
-        if (cls && (strcmp(cls, "Sakura-alttab") == 0 || strcmp(cls, "Sakura-petals") == 0 || strcmp(cls, "Sakura-hud") == 0))
-            continue;
-
-        AltItem *it = &items[item_count++];
-        memset(it, 0, sizeof(*it));
-        it->win = w;
-        it->minimized = wnck_window_is_minimized(w);
-        const char *nm = wnck_window_get_name(w);
-        snprintf(it->title, sizeof(it->title), "%s", nm ? nm : "Window");
-        WnckWorkspace *ws = wnck_window_get_workspace(w);
-        it->ws_num = ws ? wnck_workspace_get_number(ws) + 1 : 0;
-
-        GdkPixbuf *ic = wnck_window_get_icon(w);
-        if (ic) {
-            g_object_ref(ic);
-            it->icon = ic;
-        }
-        it->thumb = capture_thumb(w);
+        if (w == act || !is_cyclable_window(w)) continue;
+        add_alt_item(w);
     }
 }
 
@@ -417,10 +430,12 @@ static GdkFilterReturn on_x11_event(GdkXEvent *gxev, GdkEvent *gev, gpointer dat
         KeyCode kc = ev->xkey.keycode;
         gboolean alt = (ev->xkey.state & Mod1Mask) != 0;
         gboolean shift = (ev->xkey.state & ShiftMask) != 0;
+        /* In multi-layout keymaps (e.g. us,th), XK_ISO_Left_Tab shares kc_tab's keycode! */
+        gboolean is_ltab = (kc_ltab != 0 && kc_ltab != kc_tab && kc == kc_ltab);
 
         if (!is_shown) {
-            if (alt && (kc == kc_tab || kc == kc_ltab)) {
-                show_switcher(shift || kc == kc_ltab);
+            if (alt && (kc == kc_tab || is_ltab)) {
+                show_switcher(shift || is_ltab);
                 return GDK_FILTER_REMOVE;
             }
         } else {
@@ -432,8 +447,8 @@ static GdkFilterReturn on_x11_event(GdkXEvent *gxev, GdkEvent *gev, gpointer dat
                 close_switcher(TRUE);
                 return GDK_FILTER_REMOVE;
             }
-            if (kc == kc_tab || kc == kc_ltab || kc == kc_right || kc == kc_left) {
-                gboolean rev = shift || kc == kc_ltab || kc == kc_left;
+            if (kc == kc_tab || is_ltab || kc == kc_right || kc == kc_left) {
+                gboolean rev = shift || is_ltab || kc == kc_left;
                 sel_idx = (sel_idx + (rev ? -1 : 1) + item_count) % item_count;
                 gtk_widget_queue_draw(g_win);
                 return GDK_FILTER_REMOVE;
@@ -477,7 +492,7 @@ int main(int argc, char **argv) {
             XGrabKey(g_dpy, kc_tab, Mod1Mask | masks[i], g_root, True, GrabModeAsync, GrabModeAsync);
             XGrabKey(g_dpy, kc_tab, Mod1Mask | ShiftMask | masks[i], g_root, True, GrabModeAsync, GrabModeAsync);
         }
-        if (kc_ltab) {
+        if (kc_ltab && kc_ltab != kc_tab) {
             XGrabKey(g_dpy, kc_ltab, Mod1Mask | ShiftMask | masks[i], g_root, True, GrabModeAsync, GrabModeAsync);
         }
     }

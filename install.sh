@@ -61,7 +61,7 @@ if [ "$SKIP_APT" = false ]; then
   PKGS=(
     curl git unzip xz-utils ca-certificates
     gcc g++ make cmake meson ninja-build pkg-config
-    papirus-icon-theme cava flameshot imagemagick xclip wmctrl
+    papirus-icon-theme cava flameshot imagemagick xclip wmctrl xfce4-power-manager
     python3-gi python3-gi-cairo python3-cairo python3-pil
     libgtk-3-dev libcairo2-dev libx11-dev libxext-dev
     libwnck-3-dev libxcomposite-dev
@@ -182,11 +182,11 @@ if [ "$NEED_PICOM" = true ]; then
   )
 fi
 
-gcc -O3 -Wall -Wextra -Wno-deprecated-declarations "$REPO_ROOT/bin/sakura-petals.c" \
-  -o "$HOME/.local/bin/sakura-petals" $(pkg-config --cflags --libs gtk+-3.0 cairo x11 xext) -lm
+gcc -O3 -Wall -Wextra -Werror=implicit-function-declaration -Wno-deprecated-declarations "$REPO_ROOT/bin/sakura-petals.c" \
+  -o "$HOME/.local/bin/sakura-petals" $(pkg-config --cflags --libs gtk+-3.0 gdk-x11-3.0 cairo x11) -lm
 gcc -O3 -Wall -Wextra -Werror=implicit-function-declaration -Wno-deprecated-declarations "$REPO_ROOT/bin/sakura-alttab.c" \
-  -o "$HOME/.local/bin/sakura-alttab" $(pkg-config --cflags --libs gtk+-3.0 libwnck-3.0 xcomposite x11 cairo cairo-xlib) -lm
-gcc -O3 -Wall -Wextra "$REPO_ROOT/bin/sakura-toggle.c" -o "$HOME/.local/bin/sakura-toggle"
+  -o "$HOME/.local/bin/sakura-alttab" $(pkg-config --cflags --libs gtk+-3.0 gdk-x11-3.0 libwnck-3.0 xcomposite x11 cairo) -lm
+gcc -O3 -Wall -Wextra -Werror=implicit-function-declaration "$REPO_ROOT/bin/sakura-toggle.c" -o "$HOME/.local/bin/sakura-toggle"
 strip --strip-unneeded "$HOME/.local/bin/"{sakura-petals,sakura-alttab,sakura-toggle} 2>/dev/null || true
 
 # 6. Install scripts, symlinks, themes, icons, cursors & assets
@@ -392,6 +392,7 @@ bash "$REPO_ROOT/scripts/apply-xfce.sh" "$HOME/Pictures/wallpapers/sakura-moonli
 if [ -n "${DISPLAY:-}" ]; then
   pkill -x picom 2>/dev/null || true
   pkill -x sakura-alttab 2>/dev/null || true
+  pkill -x sakura-petals 2>/dev/null || true
   "$HOME/.local/bin/sakura-fx-ctl" full || true
 fi
 

@@ -7,23 +7,44 @@ STATE_DIR="$HOME/.local/state/sakura"
 mkdir -p "$STATE_DIR"
 
 notify() {
-  notify-send -i sakura-menu "Midnight Sakura" "$1" 2>/dev/null || true
+  notify-send -i sakura-menu "Midnight Sakura" "$1" 2>/dev/null &
 }
 
 ui_running() {
-  systemctl --user is-active --quiet sakura-ui.service 2>/dev/null && return 0
   [ -S "${XDG_RUNTIME_DIR:-/tmp}/sakura-ui.sock" ] && pgrep -f "[s]akura-ui-daemon" >/dev/null 2>&1 && return 0
   return 1
 }
 
-petals_running() {
-  pgrep -x sakura-petals >/dev/null 2>&1
+ensure_petals_daemon() {
+  if ! pgrep -x sakura-petals >/dev/null 2>&1; then
+    nohup "$HOME/.local/bin/sakura-petals" "${1:---paused}" >/dev/null 2>&1 &
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      [ -f "$STATE_DIR/petals_state" ] && break
+      sleep 0.02
+    done
+  fi
+}
+
+set_petals_mode() {
+  local want="$1"
+  if ! pgrep -x sakura-petals >/dev/null 2>&1; then
+    case "$want" in
+      desktop) ensure_petals_daemon ;;
+      above)   ensure_petals_daemon "--above" ;;
+      off)     printf "off\n" > "$STATE_DIR/petals_state" ;;
+    esac
+    return 0
+  fi
+  case "$want" in
+    off)     pkill -USR1 -x sakura-petals 2>/dev/null || true ;;
+    desktop) pkill -USR2 -x sakura-petals 2>/dev/null || true ;;
+    above)   pkill -HUP  -x sakura-petals 2>/dev/null || true ;;
+  esac
 }
 
 start_ui() {
   if ! ui_running; then
-    systemctl --user reset-failed sakura-ui.service 2>/dev/null || true
-    systemd-run --user --unit=sakura-ui --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-ui-daemon" "${1:-}" >/dev/null 2>&1
+    nohup "$HOME/.local/bin/sakura-ui-daemon" "${1:-}" >/dev/null 2>&1 &
   fi
 }
 
@@ -41,33 +62,15 @@ stop_hud() {
   fi
 }
 
-start_petals() {
-  local extra="${1:-}"
-  if ! petals_running; then
-    systemctl --user reset-failed sakura-petals.service 2>/dev/null || true
-    if [ -n "$extra" ]; then
-      systemd-run --user --unit=sakura-petals --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-petals" "$extra" >/dev/null 2>&1
-    else
-      systemd-run --user --unit=sakura-petals --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-petals" >/dev/null 2>&1
-    fi
-  fi
-}
-
-stop_petals() {
-  systemctl --user stop sakura-petals.service 2>/dev/null || true
-  pkill -x sakura-petals 2>/dev/null || true
-}
-
 start_alttab() {
   if ! pgrep -x sakura-alttab >/dev/null 2>&1; then
-    systemctl --user reset-failed sakura-alttab.service 2>/dev/null || true
-    systemd-run --user --unit=sakura-alttab --setenv=DISPLAY="$DISPLAY" --setenv=XAUTHORITY="$XAUTHORITY" "$HOME/.local/bin/sakura-alttab" >/dev/null 2>&1
+    nohup "$HOME/.local/bin/sakura-alttab" >/dev/null 2>&1 &
   fi
 }
 
 start_picom() {
-  xfconf-query -c xfwm4 -p /general/use_compositing -s false 2>/dev/null || true
   if ! pgrep -x picom >/dev/null 2>&1; then
+    xfconf-query -c xfwm4 -p /general/use_compositing -s false 2>/dev/null || true
     "$HOME/.local/bin/picom" --config "$HOME/.config/picom/picom.conf" --log-level warn --log-file "$STATE_DIR/picom.log" -b
   fi
 }
@@ -95,21 +98,21 @@ set_wallpaper() {
 
 case "${1:-status}" in
   petals)
-    if petals_running; then
-      stop_petals
-      notify "Sakura Petals paused (extra battery/CPU saved)"
-    else
-      start_petals
+    cur_p="$(cat "$STATE_DIR/petals_state" 2>/dev/null || echo off)"
+    if [ "$cur_p" = "off" ]; then
+      set_petals_mode desktop
       notify "Sakura Petals enabled 🌸"
+    else
+      set_petals_mode off
+      notify "Sakura Petals paused (0% CPU)"
     fi
     ;;
   petals-above)
-    stop_petals
     start_picom
     start_alttab
     start_hud
-    start_petals "--above"
-    notify "Sakura Petals floating above all windows 🌸"
+    set_petals_mode above
+    notify "Petals Overlay active (light floating petals) 🌸"
     ;;
   hud)
     "$HOME/.local/bin/sakura-toggle" hud-show >/dev/null 2>&1 || start_hud
@@ -118,20 +121,19 @@ case "${1:-status}" in
   chill)
     start_picom
     start_alttab
-    stop_petals
+    set_petals_mode off
     start_hud
-    notify "Minimal HUD Mode: Blur + HUD (Petals paused)"
+    notify "Minimal HUD Mode: Blur + HUD (Petals off)"
     ;;
   full)
     start_picom
     start_alttab
-    stop_petals
     start_hud
-    start_petals
+    set_petals_mode desktop
     notify "Full Visuals active 🌸✨"
     ;;
   perf|ros)
-    stop_petals
+    set_petals_mode off
     stop_hud
     notify "Performance Mode: Petals & HUD paused ⚡"
     ;;
@@ -144,23 +146,24 @@ case "${1:-status}" in
     notify "Wallpaper updated 🌸"
     ;;
   toggle)
-    if petals_running; then
-      stop_petals
-      start_hud
-      notify "Minimal HUD Mode (Petals paused)"
-    else
+    cur_p="$(cat "$STATE_DIR/petals_state" 2>/dev/null || echo off)"
+    if [ "$cur_p" = "off" ]; then
       start_picom
       start_alttab
       start_hud
-      start_petals
+      set_petals_mode desktop
       notify "Full Visuals active 🌸✨"
+    else
+      set_petals_mode off
+      start_hud
+      notify "Minimal HUD Mode (Petals paused)"
     fi
     ;;
   status)
     echo "picom:   $(pgrep -ax picom || echo stopped)"
     echo "alttab:  $(pgrep -ax sakura-alttab || echo stopped)"
-    echo "petals:  $(pgrep -ax sakura-petals || echo stopped)"
-    echo "ui:      $(systemctl --user is-active sakura-ui.service 2>/dev/null || echo stopped)"
+    echo "petals:  $(pgrep -ax sakura-petals || echo stopped) [$(cat "$STATE_DIR/petals_state" 2>/dev/null || echo unknown)]"
+    echo "ui:      $(pgrep -af '[s]akura-ui-daemon' || echo stopped)"
     ;;
   *)
     echo "Usage: sakura-fx-ctl {full|chill|petals|petals-above|hud|perf|control|wallpaper|toggle|status}"
