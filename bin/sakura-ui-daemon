@@ -691,7 +691,7 @@ class SakuraHUDManager:
 
 class SakuraHub(Gtk.Window):
     """Unified Midnight Sakura Command Hub: App Launcher + Live Control Center in one glass popup."""
-    W, H = 840, 540
+    W, H = 840, 682
 
     def __init__(self, daemon):
         super().__init__(title="Midnight Sakura Hub")
@@ -1073,7 +1073,9 @@ class SakuraHub(Gtk.Window):
             disp = Gdk.Display.get_default()
             _, px, py = disp.get_default_seat().get_pointer().get_position()
             g = disp.get_monitor_at_point(px, py).get_geometry()
-            self.move(g.x + (g.width - self.W) // 2, g.y + (g.height - self.H) // 2)
+            _, nat = self.get_preferred_size()
+            cur_h = max(self.H, nat.height)
+            self.move(g.x + (g.width - self.W) // 2, g.y + max(38, (g.height - cur_h) // 2))
         except Exception:
             self.set_position(Gtk.WindowPosition.CENTER)
         self._last_show = time.monotonic()
