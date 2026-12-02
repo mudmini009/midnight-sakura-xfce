@@ -9,11 +9,14 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ARCH="$(uname -m)"
 SKIP_APT=false
+WITH_WINPAD=""
 for arg in "$@"; do
   case "$arg" in
     --skip-apt) SKIP_APT=true ;;
+    --with-winpad) WITH_WINPAD="yes" ;;
+    --without-winpad) WITH_WINPAD="no" ;;
     -h|--help)
-      echo "Usage: ./install.sh [--skip-apt]"
+      echo "Usage: ./install.sh [--skip-apt] [--with-winpad | --without-winpad]"
       exit 0
       ;;
   esac
@@ -235,14 +238,14 @@ for fn in os.listdir(wdir):
     p = os.path.join(wdir, fn)
     im = Image.open(p).convert("RGBA")
     iw, ih = im.size
-    tr, cr = 114 / 62, iw / ih
+    tr, cr = 108 / 56, iw / ih
     if cr > tr:
         nw = int(ih * tr)
         im = im.crop(((iw - nw) // 2, 0, (iw + nw) // 2, ih))
     else:
         nh = int(iw / tr)
         im = im.crop((0, (ih - nh) // 2, iw, (ih + nh) // 2))
-    im.resize((114, 62), Image.LANCZOS).save(os.path.join(cdir, fn + ".png"), "PNG")
+    im.resize((108, 56), Image.LANCZOS).save(os.path.join(cdir, fn + ".png"), "PNG")
 PY
 
 # 7. Deploy Configs, Kitty Default Terminal, Flameshot, Autostart & Bashrc
@@ -314,24 +317,15 @@ EOF
 cat > "$HOME/.local/share/applications/sakura-launcher.desktop" << EOF
 [Desktop Entry]
 Type=Application
-Name=Quick App Launcher (Super+Space)
-Comment=Instant fuzzy app search, math & commands
+Name=Midnight Sakura Hub
+Comment=Super to toggle Hub · Search apps, modes, sliders & controls
 Exec=$HOME/.local/bin/sakura-launcher
-Icon=sakura-launcher
+Icon=sakura-menu
 Terminal=false
 Categories=Utility;
 EOF
 
-cat > "$HOME/.local/share/applications/sakura-fx-toggle.desktop" << EOF
-[Desktop Entry]
-Type=Application
-Name=Control Center (Super+A)
-Comment=Visual modes, volume, brightness, blur & wallpapers
-Exec=$HOME/.local/bin/sakura-control
-Icon=sakura-fx
-Terminal=false
-Categories=Utility;
-EOF
+rm -f "$HOME/.local/share/applications/sakura-fx-toggle.desktop" "$HOME/.config/xfce4/panel/launcher-13/sakura-fx-toggle.desktop"
 
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
@@ -416,9 +410,53 @@ if [ -n "${DISPLAY:-}" ]; then
   "$HOME/.local/bin/sakura-fx-ctl" full || true
 fi
 
+# Optional Laptop Companion: WinPad-X11 Windows Precision Touchpad Gestures
+HAS_TOUCHPAD=false
+if grep -qiE "touchpad|synaptics|elan|alps" /proc/bus/input/devices 2>/dev/null || \
+   udevadm info --export-db 2>/dev/null | grep -q "ID_INPUT_TOUCHPAD=1"; then
+  HAS_TOUCHPAD=true
+fi
+
+INSTALL_WINPAD=false
+if [ "$WITH_WINPAD" = "yes" ]; then
+  INSTALL_WINPAD=true
+elif [ -z "$WITH_WINPAD" ] && [ "$HAS_TOUCHPAD" = true ] && [ -t 0 ]; then
+  echo ""
+  read -r -p "Touchpad detected! Install WinPad-X11 precision touchpad gestures (with Sakura theme)? [y/N] " WINPAD_ANS
+  case "$WINPAD_ANS" in
+    [yY]|[yY][eE][sS]) INSTALL_WINPAD=true ;;
+  esac
+fi
+
+if [ "$INSTALL_WINPAD" = true ]; then
+  echo "[Optional] Installing WinPad-X11 with theme = sakura..."
+  if [ "$SKIP_APT" = false ]; then
+    sudo apt-get install -y gcc make pkg-config libx11-dev libxtst-dev libxrandr-dev libxrender-dev libcairo2-dev libgtk-3-dev libwnck-3-dev libxcomposite-dev || true
+  fi
+  WINPAD_DIR=""
+  if [ -d "$HOME/winpad-x11/scripts" ]; then
+    WINPAD_DIR="$HOME/winpad-x11"
+  else
+    WINPAD_DIR="$HOME/.local/share/winpad-x11"
+    rm -rf "$WINPAD_DIR"
+    git clone --depth=1 https://github.com/mudmini009/winpad-x11.git "$WINPAD_DIR"
+  fi
+  if [ -x "$WINPAD_DIR/scripts/setup.sh" ]; then
+    bash "$WINPAD_DIR/scripts/setup.sh" || true
+    if [ -f "$HOME/.config/winpad-gestures.conf" ]; then
+      if grep -q '^#*\s*theme\s*=' "$HOME/.config/winpad-gestures.conf"; then
+        sed -i 's/^#*\s*theme\s*=.*/theme = sakura/' "$HOME/.config/winpad-gestures.conf"
+      else
+        printf '\n# Match Midnight Sakura XFCE theme\ntheme = sakura\n' >> "$HOME/.config/winpad-gestures.conf"
+      fi
+      killall -HUP winpad-gestures 2>/dev/null || true
+    fi
+  fi
+fi
+
 echo "============================================================"
 echo "  Midnight Sakura installed! Open Kitty to see fastfetch & prompt."
-echo "  Shortcuts: Super / Super+Space / Super+A (Unified Hub)"
-echo "             Super+Shift+S / Print (Flameshot) | Alt+Tab (Previews) | Super+T (Kitty)"
+echo "  Shortcuts: Super (Unified Hub) | Alt+Tab (Window Previews)"
+echo "             Super+Shift+S / Print (Flameshot) | Super+T (Kitty)"
 echo "  Modes:     sakura-fx-ctl {full|chill|petals-above|perf}"
 echo "============================================================"

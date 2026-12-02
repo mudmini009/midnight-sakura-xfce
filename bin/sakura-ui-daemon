@@ -53,41 +53,43 @@ PINNED_IDS = [
 UI_CSS = b"""
 window.sakura-modal {
   background-color: transparent;
-  color: #f8e6f1;
+  color: #f4eef2;
 }
 .header-box {
-  background: linear-gradient(135deg, rgba(255, 133, 184, 0.16), rgba(196, 155, 255, 0.12));
-  border-radius: 14px;
-  padding: 9px 13px;
-  border: 1px solid rgba(255, 133, 184, 0.24);
+  background-color: transparent;
+  padding: 2px 4px 10px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 .header-title {
-  color: #ffd6ea;
+  color: #f4eef2;
   font-family: "Poppins";
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 .header-sub {
-  color: #bfa0bb;
+  color: #8f8496;
   font-family: "Poppins";
   font-size: 9.5px;
 }
 .section-lbl {
-  color: #f5a9d0;
+  color: #7e7386;
   font-family: "Poppins";
   font-weight: 700;
-  font-size: 9.5px;
-  letter-spacing: 0.6px;
+  font-size: 9px;
+  letter-spacing: 0.9px;
 }
 entry.sakura-search {
-  background-color: rgba(28, 16, 35, 0.96);
-  color: #ffeaf4;
-  border: 1.4px solid rgba(255, 133, 184, 0.44);
-  border-radius: 13px;
+  background-color: #150f1c;
+  color: #f4eef2;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 11px;
   padding: 9px 13px;
   font-family: "Poppins";
   font-size: 12.5px;
   caret-color: #ff85b8;
+}
+entry.sakura-search:focus {
+  border-color: rgba(255, 133, 184, 0.55);
 }
 scrolledwindow {
   background: transparent;
@@ -97,141 +99,146 @@ list {
   background-color: transparent;
 }
 row {
-  border-radius: 11px;
+  border-radius: 9px;
   padding: 6px 9px;
-  margin: 2px 0px;
+  margin: 1px 0px;
   background-color: transparent;
+  border: 1px solid transparent;
 }
 row:selected {
-  background-color: rgba(255, 133, 184, 0.22);
-  border: 1px solid rgba(255, 133, 184, 0.45);
+  background-color: rgba(255, 133, 184, 0.14);
+  border-color: rgba(255, 133, 184, 0.34);
 }
 row:hover {
-  background-color: rgba(255, 133, 184, 0.12);
+  background-color: rgba(255, 255, 255, 0.045);
 }
 .app-name {
-  color: #ffeaf4;
+  color: #f4eef2;
   font-family: "Poppins";
   font-weight: 600;
   font-size: 12px;
 }
 .app-desc {
-  color: #b795b0;
+  color: #8f8496;
   font-family: "Poppins";
   font-size: 9.5px;
 }
 button.quick-chip, button.act-btn {
-  background-color: rgba(255, 133, 184, 0.11);
-  color: #ffd6ea;
-  border: 1px solid rgba(255, 133, 184, 0.25);
-  border-radius: 10px;
-  padding: 6px 8px;
-  font-family: "Poppins";
+  background-color: #150f1c;
+  color: #ddd2da;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-family: "JetBrainsMono Nerd Font", "Poppins";
   font-size: 10px;
   font-weight: 600;
 }
 button.quick-chip:hover, button.act-btn:hover {
-  background-color: rgba(255, 133, 184, 0.28);
+  background-color: #1e1627;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 button.act-btn.active {
-  background-color: rgba(255, 92, 138, 0.30);
-  border-color: #ff5c8a;
+  background-color: rgba(255, 133, 184, 0.14);
+  border-color: rgba(255, 133, 184, 0.45);
+  color: #ffb3d9;
 }
 button.mode-btn {
-  background-color: rgba(255, 133, 184, 0.09);
-  color: #f3dce9;
-  border: 1px solid rgba(255, 133, 184, 0.22);
-  border-radius: 12px;
-  padding: 7px 9px;
+  background-color: #150f1c;
+  color: #ddd2da;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 7px 10px;
   font-family: "Poppins";
   font-weight: 600;
   font-size: 10.5px;
 }
 button.mode-btn:hover {
-  background-color: rgba(255, 133, 184, 0.22);
+  background-color: #1e1627;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 button.mode-btn.active {
-  background: linear-gradient(135deg, rgba(255, 133, 184, 0.34), rgba(196, 155, 255, 0.24));
-  border: 1px solid #ff85b8;
+  background-color: rgba(255, 133, 184, 0.13);
+  border-color: rgba(255, 133, 184, 0.52);
   color: #ffffff;
 }
 .mode-title {
-  color: #fff0f7;
-  font-family: "Poppins";
+  color: #f4eef2;
+  font-family: "JetBrainsMono Nerd Font", "Poppins";
   font-weight: 700;
   font-size: 10px;
 }
 .mode-sub {
-  color: #c8a8bd;
+  color: #8f8496;
   font-family: "Poppins";
   font-size: 8px;
 }
 .subtle-mark {
-  color: rgba(255, 200, 228, 0.15);
+  color: rgba(244, 238, 242, 0.14);
   font-family: "Poppins";
   font-size: 7.5px;
 }
 .slider-card, .shortcut-card, .pane-card {
-  background-color: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 133, 184, 0.16);
-  border-radius: 13px;
+  background-color: #150f1c;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 11px;
   padding: 8px 11px;
 }
 .slider-lbl {
-  color: #f6e4ef;
-  font-family: "Poppins";
+  color: #e6dbe3;
+  font-family: "JetBrainsMono Nerd Font", "Poppins";
   font-weight: 600;
   font-size: 10px;
 }
 .slider-val {
-  color: #ffb3d9;
+  color: #9d91a3;
   font-family: "JetBrainsMono Nerd Font";
   font-size: 9.5px;
 }
 .kbd-key {
-  color: #ffb3d9;
+  color: #ff85b8;
   font-family: "JetBrainsMono Nerd Font";
   font-weight: 700;
   font-size: 9.5px;
 }
 .kbd-desc {
-  color: #e6cedc;
+  color: #cfc3cd;
   font-family: "Poppins";
   font-size: 9.5px;
 }
 scale trough {
-  background-color: rgba(255, 255, 255, 0.10);
-  min-height: 7px;
-  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.08);
+  min-height: 5px;
+  border-radius: 3px;
 }
 scale highlight {
-  background-image: linear-gradient(to right, #ff5c97, #ff85b8, #c49bff);
-  border-radius: 4px;
+  background-color: #ff85b8;
+  border-radius: 3px;
 }
 scale slider {
-  background-color: #ffe6f2;
-  border: 2px solid #ff70b0;
+  background-color: #f4eef2;
+  border: 1.5px solid #ff85b8;
   border-radius: 99px;
-  min-width: 14px;
-  min-height: 14px;
+  min-width: 12px;
+  min-height: 12px;
   margin: -4px 0;
 }
 button.wall-btn {
-  background-color: rgba(255, 255, 255, 0.03);
-  border: 1.5px solid rgba(255, 133, 184, 0.20);
-  border-radius: 11px;
+  background-color: #150f1c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
   padding: 4px;
 }
 button.wall-btn:hover {
-  border-color: #ff85b8;
-  background-color: rgba(255, 133, 184, 0.14);
+  border-color: rgba(255, 133, 184, 0.55);
+  background-color: #1e1627;
 }
 button.wall-btn.active {
   border-color: #ff85b8;
-  background-color: rgba(255, 133, 184, 0.22);
+  background-color: rgba(255, 133, 184, 0.14);
 }
 .wall-lbl {
-  color: #e8cfdf;
+  color: #cfc3cd;
   font-family: "Poppins";
   font-size: 9px;
   font-weight: 600;
@@ -239,7 +246,7 @@ button.wall-btn.active {
 """
 
 
-def draw_rounded_glass(widget, cr, radius=18.0, alpha=0.92):
+def draw_rounded_glass(widget, cr, radius=16.0, alpha=0.95):
     alloc = widget.get_allocation()
     w, h = alloc.width, alloc.height
     cr.save()
@@ -252,13 +259,10 @@ def draw_rounded_glass(widget, cr, radius=18.0, alpha=0.92):
     cr.arc(radius + 1, h - radius - 1, radius, math.pi / 2, math.pi)
     cr.arc(radius + 1, radius + 1, radius, math.pi, 3 * math.pi / 2)
     cr.close_path()
-    cr.set_source_rgba(0.058, 0.031, 0.082, alpha)
+    cr.set_source_rgba(0.051, 0.035, 0.067, alpha)
     cr.fill_preserve()
-    grad = cairo.LinearGradient(0, 0, w, h)
-    grad.add_color_stop_rgba(0.0, 1.0, 0.52, 0.72, 0.50)
-    grad.add_color_stop_rgba(1.0, 0.77, 0.61, 0.97, 0.42)
-    cr.set_source(grad)
-    cr.set_line_width(1.4)
+    cr.set_source_rgba(1.0, 1.0, 1.0, 0.085)
+    cr.set_line_width(1.0)
     cr.stroke()
     cr.restore()
     return False
@@ -430,14 +434,14 @@ class SakuraStats:
                 artists = meta.get("xesam:artist", [])
                 art = artists[0] if isinstance(artists, (list, tuple)) and artists else ""
                 if title:
-                    txt = f"♫ {art} — {title}" if art else f"♫ {title}"
+                    txt = f"\uf001  {art} — {title}" if art else f"\uf001  {title}"
                     self.media_str = (txt[:36] + "…") if len(txt) > 37 else txt
                 else:
-                    self.media_str = "✿ 深夜の桜 · Midnight Sakura"
+                    self.media_str = "Midnight Sakura · Idle"
             else:
-                self.media_str = "✿ 深夜の桜 · Midnight Sakura"
+                self.media_str = "Midnight Sakura · Idle"
         except Exception:
-            self.media_str = "✿ 深夜の桜 · Midnight Sakura"
+            self.media_str = "Midnight Sakura · Idle"
 
     def sample(self):
         self.sample_cpu()
@@ -531,58 +535,43 @@ class SakuraHUD(Gtk.Window):
         PangoCairo.show_layout(cr, layout)
         cr.new_path()
 
-    def draw_gauge(self, cr, cx, cy, r, pct, col_a, col_b, title, center_txt, sub_txt):
-        cr.set_line_width(6.0)
+    def draw_gauge(self, cr, cx, cy, r, pct, col_rgba, title, center_txt, sub_txt):
+        cr.set_line_width(4.5)
         cr.set_line_cap(cairo.LINE_CAP_ROUND)
         cr.new_sub_path()
         cr.arc(cx, cy, r, 0, math.tau)
-        cr.set_source_rgba(1.0, 1.0, 1.0, 0.08)
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.07)
         cr.stroke()
 
         frac = max(0.03, min(1.0, pct / 100.0))
         start_a = -math.pi / 2.0
-        grad = cairo.LinearGradient(cx - r, cy - r, cx + r, cy + r)
-        grad.add_color_stop_rgba(0, *col_a)
-        grad.add_color_stop_rgba(1, *col_b)
         cr.new_sub_path()
         cr.arc(cx, cy, r, start_a, start_a + frac * math.tau)
-        cr.set_source(grad)
+        cr.set_source_rgba(*col_rgba)
         cr.stroke()
 
-        self.draw_text(cr, center_txt, cx - 26, cy - 9, "Poppins Bold 10", (1.0, 0.91, 0.96, 0.96), max_w=52, align=Pango.Alignment.CENTER)
-        self.draw_text(cr, title, cx - 34, cy + r + 7, "Poppins SemiBold 8", (1.0, 0.72, 0.86, 0.92), max_w=68, align=Pango.Alignment.CENTER)
-        self.draw_text(cr, sub_txt, cx - 34, cy + r + 21, "JetBrainsMono Nerd Font 7.5", (0.78, 0.65, 0.80, 0.85), max_w=68, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, center_txt, cx - 26, cy - 8, "Poppins Bold 9.5", (0.96, 0.93, 0.95, 0.95), max_w=52, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, title, cx - 34, cy + r + 8, "Poppins SemiBold 8", (0.68, 0.62, 0.72, 0.92), max_w=68, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, sub_txt, cx - 34, cy + r + 22, "JetBrainsMono Nerd Font 7.5", (0.54, 0.49, 0.58, 0.85), max_w=68, align=Pango.Alignment.CENTER)
 
     def on_draw(self, _w, cr):
         cr.set_operator(cairo.OPERATOR_CLEAR)
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
 
-        self.rounded_rect(cr, 1, 1, self.W - 2, self.H - 2, 18)
-        bg = cairo.LinearGradient(0, 0, self.W, self.H)
-        bg.add_color_stop_rgba(0.0, 0.075, 0.04, 0.10, 0.85)
-        bg.add_color_stop_rgba(1.0, 0.055, 0.025, 0.075, 0.89)
-        cr.set_source(bg)
+        self.rounded_rect(cr, 1, 1, self.W - 2, self.H - 2, 16)
+        cr.set_source_rgba(0.051, 0.035, 0.067, 0.88)
         cr.fill_preserve()
-
-        border = cairo.LinearGradient(0, 0, self.W, self.H)
-        border.add_color_stop_rgba(0.0, 1.00, 0.52, 0.72, 0.48)
-        border.add_color_stop_rgba(0.5, 0.96, 0.76, 0.91, 0.18)
-        border.add_color_stop_rgba(1.0, 0.77, 0.61, 0.97, 0.42)
-        cr.set_source(border)
-        cr.set_line_width(1.2)
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.08)
+        cr.set_line_width(1.0)
         cr.stroke()
 
-        ax, ay, ar = 52, 48, 31
-        pulse = 0.5 + 0.5 * math.sin(self.stats.phase)
+        ax, ay, ar = 52, 48, 30
         cr.save()
         cr.new_sub_path()
-        cr.arc(ax, ay, ar + 3.0, 0, math.tau)
-        ring = cairo.LinearGradient(ax - ar, ay - ar, ax + ar, ay + ar)
-        ring.add_color_stop_rgba(0, 1.0, 0.52, 0.72, 0.60 + 0.25 * pulse)
-        ring.add_color_stop_rgba(1, 0.77, 0.61, 0.97, 0.60 + 0.25 * pulse)
-        cr.set_source(ring)
-        cr.set_line_width(2.2)
+        cr.arc(ax, ay, ar + 2.5, 0, math.tau)
+        cr.set_source_rgba(1.0, 0.52, 0.72, 0.50)
+        cr.set_line_width(1.5)
         cr.stroke()
         if self.stats.avatar:
             cr.arc(ax, ay, ar, 0, math.tau)
@@ -592,26 +581,29 @@ class SakuraHUD(Gtk.Window):
         cr.restore()
 
         now = datetime.datetime.now()
-        self.draw_text(cr, now.strftime("%H:%M"), 98, 16, "Poppins Bold 26", (1.0, 0.90, 0.95, 0.98))
+        self.draw_text(cr, now.strftime("%H:%M"), 98, 17, "Poppins SemiBold 25", (0.96, 0.93, 0.95, 0.97))
         date_line = f"{EN_DAYS[now.weekday()]} · {EN_MONTHS[now.month - 1]} {now.day:02d} · {JP_DAYS[now.weekday()]}"
-        self.draw_text(cr, date_line, 100, 58, "Poppins Medium 8.5", (1.0, 0.64, 0.80, 0.90))
+        self.draw_text(cr, date_line, 100, 58, "Poppins Medium 8.5", (0.62, 0.57, 0.66, 0.92))
 
-        cr.move_to(22, 92)
-        cr.line_to(self.W - 22, 92)
-        cr.set_source_rgba(1.0, 0.52, 0.72, 0.16)
+        cr.move_to(20, 92)
+        cr.line_to(self.W - 20, 92)
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.065)
         cr.set_line_width(1.0)
         cr.stroke()
 
         cy = 132
-        self.draw_gauge(cr, 68, cy, 24, self.stats.cpu_pct, (1.0, 0.36, 0.59, 0.98), (1.0, 0.68, 0.84, 0.98), "CPU", f"{self.stats.cpu_pct:.0f}%", self.stats.cpu_sub)
-        self.draw_gauge(cr, 172, cy, 24, self.stats.ram_pct, (0.96, 0.52, 0.78, 0.98), (0.77, 0.61, 0.97, 0.98), "RAM", f"{self.stats.ram_pct:.0f}%", f"{self.stats.ram_used_g:.1f}G")
-        self.draw_gauge(cr, 276, cy, 24, self.stats.gpu_util, (0.77, 0.61, 0.97, 0.98), (0.55, 0.78, 0.98, 0.98), "GPU", f"{self.stats.gpu_util:.0f}%", self.stats.gpu_sub)
+        self.draw_gauge(cr, 68, cy, 24, self.stats.cpu_pct, (1.0, 0.52, 0.72, 0.95), "CPU", f"{self.stats.cpu_pct:.0f}%", self.stats.cpu_sub)
+        self.draw_gauge(cr, 172, cy, 24, self.stats.ram_pct, (0.77, 0.61, 0.97, 0.95), "RAM", f"{self.stats.ram_pct:.0f}%", f"{self.stats.ram_used_g:.1f}G")
+        self.draw_gauge(cr, 276, cy, 24, self.stats.gpu_util, (0.58, 0.72, 1.00, 0.95), "GPU", f"{self.stats.gpu_util:.0f}%", self.stats.gpu_sub)
 
-        self.rounded_rect(cr, 18, 210, self.W - 36, 26, 11)
-        cr.set_source_rgba(1.0, 0.52, 0.72, 0.10)
-        cr.fill()
-        self.draw_text(cr, self.stats.media_str, 26, 215, "Poppins Medium 8.5", (1.0, 0.84, 0.92, 0.90), max_w=self.W - 52, align=Pango.Alignment.CENTER)
-        self.draw_text(cr, "made by mudmini009", self.W - 104, self.H - 14, "Poppins 6.2", (1.0, 0.78, 0.90, 0.13))
+        self.rounded_rect(cr, 18, 210, self.W - 36, 26, 9)
+        cr.set_source_rgba(0.082, 0.059, 0.110, 0.92)
+        cr.fill_preserve()
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.06)
+        cr.set_line_width(1.0)
+        cr.stroke()
+        self.draw_text(cr, self.stats.media_str, 26, 215, "JetBrainsMono Nerd Font 8", (0.76, 0.70, 0.80, 0.90), max_w=self.W - 52, align=Pango.Alignment.CENTER)
+        self.draw_text(cr, "made by mudmini009", self.W - 104, self.H - 13, "Poppins 6.2", (0.96, 0.93, 0.95, 0.14))
         return False
 
 
@@ -745,17 +737,17 @@ class SakuraHub(Gtk.Window):
         if av:
             hdr.pack_start(Gtk.Image.new_from_pixbuf(av), False, False, 0)
         hb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        t1 = Gtk.Label(label="🌸  Midnight Sakura Hub")
+        t1 = Gtk.Label(label="Midnight Sakura")
         t1.set_xalign(0.0)
         t1.get_style_context().add_class("header-title")
-        t2 = Gtk.Label(label="Super / Super+Space / Super+A to toggle  ·  Search apps, modes, '=2+2' math, or '>cmd'")
+        t2 = Gtk.Label(label="Super to toggle  ·  Search apps, modes, '=2+2' math, or '>cmd'")
         t2.set_xalign(0.0)
         t2.get_style_context().add_class("header-sub")
         hb.pack_start(t1, False, False, 0)
         hb.pack_start(t2, False, False, 0)
         hdr.pack_start(hb, True, True, 0)
 
-        self.kbd_btn = Gtk.Button(label="⌨️ Shortcuts")
+        self.kbd_btn = Gtk.Button(label="\uf11c  Shortcuts")
         self.kbd_btn.get_style_context().add_class("act-btn")
         self.kbd_btn.connect("clicked", self.on_toggle_shortcuts)
         hdr.pack_end(self.kbd_btn, False, False, 0)
@@ -768,7 +760,7 @@ class SakuraHub(Gtk.Window):
         kcard = Gtk.Grid(column_spacing=12, row_spacing=4)
         kcard.get_style_context().add_class("shortcut-card")
         shortcuts = [
-            ("Super / Super+Space / Super+A", "Toggle Unified Hub"),
+            ("Super", "Toggle Unified Hub"),
             ("Alt+Tab", "Live Window Previews"),
             ("Super+Shift+S / Print", "Flameshot Snip"),
             ("Super+T / Ctrl+Alt+T", "Kitty Terminal"),
@@ -826,10 +818,10 @@ class SakuraHub(Gtk.Window):
         grid = Gtk.Grid(column_spacing=8, row_spacing=7, column_homogeneous=True)
         self.mode_btns = {}
         modes = [
-            ("full", "🌸  Full Visuals", "Desktop petals + dual HUD + blur", 0, 0),
-            ("chill", "🌙  Minimal HUD", "Glass blur & HUD · pauses petals", 1, 0),
-            ("petals-above", "🌨️  Petals Overlay", "Light floating petals + HUD", 0, 1),
-            ("perf", "⚡  Performance Mode", "Pauses petals & HUD · max FPS/ROS", 1, 1),
+            ("full", "\u273f  Full Visuals", "Desktop petals + HUD + blur", 0, 0),
+            ("chill", "\uf186  Minimal HUD", "Glass blur & HUD · pauses petals", 1, 0),
+            ("petals-above", "\uf0c5  Petals Overlay", "Sparse floating petals + HUD", 0, 1),
+            ("perf", "\uf0e7  Performance Mode", "Pauses petals & HUD · max FPS/ROS", 1, 1),
         ]
         for key, title_txt, sub_txt, col, row in modes:
             b = Gtk.Button()
@@ -856,13 +848,13 @@ class SakuraHub(Gtk.Window):
 
         scard = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         scard.get_style_context().add_class("slider-card")
-        self.vol_sc, self.vol_lbl = self.add_slider(scard, "🔊  Volume", 0, 100, 2, 50, "%", self.on_vol)
-        self.br_sc, self.br_lbl = self.add_slider(scard, "☀️  Backlight", 5, 100, 2, 50, "%", self.on_bright)
-        self.blur_sc, self.blur_lbl = self.add_slider(scard, "🧊  Frosted Blur", 1, 14, 1, 8, "", self.on_blur)
-        self.op_sc, self.op_lbl = self.add_slider(scard, "🪟  Kitty Opacity", 55, 100, 2, 78, "%", self.on_opacity)
+        self.vol_sc, self.vol_lbl = self.add_slider(scard, "\uf028  Volume", 0, 100, 2, 50, "%", self.on_vol)
+        self.br_sc, self.br_lbl = self.add_slider(scard, "\uf185  Backlight", 5, 100, 2, 50, "%", self.on_bright)
+        self.blur_sc, self.blur_lbl = self.add_slider(scard, "\uf0c8  Frosted Blur", 1, 14, 1, 8, "", self.on_blur)
+        self.op_sc, self.op_lbl = self.add_slider(scard, "\uf2d2  Kitty Opacity", 55, 100, 2, 78, "%", self.on_opacity)
         right.pack_start(scard, False, False, 0)
 
-        l_wall = Gtk.Label(label="ANIME WALLPAPERS (ALL MONITORS)")
+        l_wall = Gtk.Label(label="WALLPAPERS (ALL MONITORS)")
         l_wall.set_xalign(0.0)
         l_wall.get_style_context().add_class("section-lbl")
         right.pack_start(l_wall, False, False, 0)
@@ -871,8 +863,8 @@ class SakuraHub(Gtk.Window):
         wbox.set_homogeneous(True)
         candidates = [
             ("Moonlight", os.path.expanduser("~/Pictures/wallpapers/sakura-moonlight-girl.jpg")),
-            ("Twilight", os.path.expanduser("~/Pictures/wallpapers/sakura-twilight-ambient.jpg")),
-            ("Classic", os.path.expanduser("~/Pictures/beautiful-anime-woman-cartoon-scene.jpg")),
+            ("Torii Night", os.path.expanduser("~/Pictures/wallpapers/sakura-shrine-night.jpg")),
+            ("Twilight", os.path.expanduser("~/Pictures/wallpapers/sakura-twilight-mist.jpg")),
         ]
         self.wall_btns = []
         for title, path in candidates:
@@ -895,17 +887,17 @@ class SakuraHub(Gtk.Window):
         right.pack_start(wbox, False, False, 0)
 
         acts = Gtk.Grid(column_spacing=7, row_spacing=6, column_homogeneous=True)
-        self.dnd_btn = Gtk.Button(label="🔔  Alerts")
+        self.dnd_btn = Gtk.Button(label="\uf0f3  Alerts")
         self.dnd_btn.get_style_context().add_class("act-btn")
         self.dnd_btn.connect("clicked", self.on_dnd)
         acts.attach(self.dnd_btn, 0, 0, 1, 1)
 
         for lbl, cmd, col, row in [
-            ("📊  btop", "$HOME/.local/bin/kitty --title btop++ $HOME/.local/bin/btop", 1, 0),
-            ("📸  Flameshot", "flameshot gui", 2, 0),
-            ("🎵  Cava", "$HOME/.local/bin/kitty --title Cava cava", 0, 1),
-            ("🔒  Lock", "xflock4", 1, 1),
-            ("⏻  Power", "xfce4-session-logout", 2, 1),
+            ("\uf080  btop", "$HOME/.local/bin/kitty --title btop++ $HOME/.local/bin/btop", 1, 0),
+            ("\uf030  Flameshot", "flameshot gui", 2, 0),
+            ("\uf001  Cava", "$HOME/.local/bin/kitty --title Cava cava", 0, 1),
+            ("\uf023  Lock", "xflock4", 1, 1),
+            ("\uf011  Power", "xfce4-session-logout", 2, 1),
         ]:
             b = Gtk.Button(label=lbl)
             b.get_style_context().add_class("act-btn")
@@ -918,7 +910,7 @@ class SakuraHub(Gtk.Window):
         wm.get_style_context().add_class("subtle-mark")
         root.pack_start(wm, False, False, 0)
 
-        self.connect("draw", lambda w, cr: draw_rounded_glass(w, cr, 18.0, 0.94))
+        self.connect("draw", lambda w, cr: draw_rounded_glass(w, cr, 16.0, 0.95))
         self.connect("key-press-event", self.on_key)
         self.connect("focus-out-event", self.on_focus_out)
         self.connect("delete-event", lambda *_: (self.hide_popup(), True)[1])

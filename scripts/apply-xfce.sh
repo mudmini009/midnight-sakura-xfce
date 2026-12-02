@@ -65,11 +65,10 @@ if [ -f "$WALL" ]; then
   "$HOME/.local/bin/sakura-fx-ctl" wallpaper "$WALL" || true
 fi
 
-# 5. Panel Configuration (Top Bar + Optional Floating Docklike Bottom Dock)
-mkdir -p "$HOME/.config/xfce4/panel/launcher-12" "$HOME/.config/xfce4/panel/launcher-13"
-cp -f "$REPO_ROOT/config/xfce4/whiskermenu.rc" "$HOME/.config/xfce4/panel/whiskermenu-1.rc"
+# 5. Panel Configuration (Clean 1-Button Top Bar + Floating Docklike Bottom Dock)
+mkdir -p "$HOME/.config/xfce4/panel/launcher-12"
+rm -rf "$HOME/.config/xfce4/panel/launcher-13"
 cp -f "$HOME/.local/share/applications/sakura-launcher.desktop" "$HOME/.config/xfce4/panel/launcher-12/sakura-launcher.desktop"
-cp -f "$HOME/.local/share/applications/sakura-fx-toggle.desktop" "$HOME/.config/xfce4/panel/launcher-13/sakura-fx-toggle.desktop"
 
 PINNED="sakura-launcher;kitty;"
 for app in brave-browser firefox chromium google-chrome discord xfce4-file-manager thunar btop flameshot org.flameshot.Flameshot xfce4-settings-manager; do
@@ -83,7 +82,6 @@ sed "s|^pinned=.*|pinned=${PINNED}|" "$REPO_ROOT/config/xfce4/docklike.rc" > "$H
 cp -f "$HOME/.config/xfce4/panel/docklike-14.rc" "$HOME/.config/xfce4/panel/docklike.rc"
 
 xfconf-query -c xfce4-panel -p /panels/dark-mode -n -t bool -s true 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/dark-mode -s true
-xfconf-query -c xfce4-panel -p /plugins/plugin-1 -n -t string -s "whiskermenu" 2>/dev/null || true
 xfconf-query -c xfce4-panel -p /plugins/plugin-2 -n -t string -s "separator" 2>/dev/null || true
 xfconf-query -c xfce4-panel -p /plugins/plugin-2/expand -n -t bool -s false 2>/dev/null || true
 xfconf-query -c xfce4-panel -p /plugins/plugin-2/style -n -t uint -s 0 2>/dev/null || true
@@ -107,16 +105,15 @@ xfconf-query -c xfce4-panel -p /plugins/plugin-11/miniature-view -n -t bool -s f
 xfconf-query -c xfce4-panel -p /plugins/plugin-11/workspace-scrolling -n -t bool -s true 2>/dev/null || xfconf-query -c xfce4-panel -p /plugins/plugin-11/workspace-scrolling -s true
 xfconf-query -c xfce4-panel -p /plugins/plugin-12 -n -t string -s "launcher" 2>/dev/null || xfconf-query -c xfce4-panel -p /plugins/plugin-12 -s "launcher"
 xfconf-query -c xfce4-panel -p /plugins/plugin-12/items -n -t string -s "sakura-launcher.desktop" -a 2>/dev/null || xfconf-query -c xfce4-panel -p /plugins/plugin-12/items -t string -s "sakura-launcher.desktop" -a
-xfconf-query -c xfce4-panel -p /plugins/plugin-13 -n -t string -s "launcher" 2>/dev/null || xfconf-query -c xfce4-panel -p /plugins/plugin-13 -s "launcher"
-xfconf-query -c xfce4-panel -p /plugins/plugin-13/items -n -t string -s "sakura-fx-toggle.desktop" -a 2>/dev/null || xfconf-query -c xfce4-panel -p /plugins/plugin-13/items -t string -s "sakura-fx-toggle.desktop" -a
+xfconf-query -c xfce4-panel -p /plugins/plugin-13 -r -R 2>/dev/null || true
 
 xfconf-query -c xfce4-panel -p /panels/panel-0/position -n -t string -s "p=6;x=0;y=0" 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/panel-0/position -s "p=6;x=0;y=0"
 xfconf-query -c xfce4-panel -p /panels/panel-0/length -n -t uint -s 100 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/panel-0/length -s 100
 xfconf-query -c xfce4-panel -p /panels/panel-0/size -n -t uint -s 36 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/panel-0/size -s 36
 xfconf-query -c xfce4-panel -p /panels/panel-0/background-style -n -t uint -s 0 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/panel-0/background-style -s 0
 xfconf-query -c xfce4-panel -p /panels/panel-0/position-locked -n -t bool -s true 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/panel-0/position-locked -s true
-xfconf-query -c xfce4-panel -p /panels/panel-0/plugin-ids -n -t int -s 1 -t int -s 11 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 12 -t int -s 13 -t int -s 5 -t int -s 6 -t int -s 8 -t int -s 9 -t int -s 10 -a 2>/dev/null || \
-  xfconf-query -c xfce4-panel -p /panels/panel-0/plugin-ids -t int -s 1 -t int -s 11 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 12 -t int -s 13 -t int -s 5 -t int -s 6 -t int -s 8 -t int -s 9 -t int -s 10 -a
+xfconf-query -c xfce4-panel -p /panels/panel-0/plugin-ids -n -t int -s 12 -t int -s 11 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 5 -t int -s 6 -t int -s 8 -t int -s 9 -t int -s 10 -a 2>/dev/null || \
+  xfconf-query -c xfce4-panel -p /panels/panel-0/plugin-ids -t int -s 12 -t int -s 11 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 5 -t int -s 6 -t int -s 8 -t int -s 9 -t int -s 10 -a
 
 if [ -f /usr/lib/x86_64-linux-gnu/xfce4/panel/plugins/libdocklike.so ] || [ -f /usr/lib/xfce4/panel/plugins/libdocklike.so ]; then
   xfconf-query -c xfce4-panel -p /plugins/plugin-14 -n -t string -s "docklike" 2>/dev/null || xfconf-query -c xfce4-panel -p /plugins/plugin-14 -s "docklike"
@@ -136,11 +133,13 @@ else
   xfconf-query -c xfce4-panel -p /panels -n -t int -s 0 -a 2>/dev/null || xfconf-query -c xfce4-panel -p /panels -t int -s 0 -a
 fi
 
-# 6. Shortcuts: hand Alt+Tab to sakura-alttab, keep Xubuntu Super+T -> Kitty, Launcher, Control Center & Flameshot!
+# 6. Shortcuts: solo Super -> Unified Hub, Alt+Tab -> sakura-alttab, Super+T -> Kitty, Super+Shift+S -> Flameshot!
 xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Alt>Tab" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Alt><Shift>Tab" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Alt>space" -r 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>Return" -r 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>space" -r 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>a" -r 2>/dev/null || true
 
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary><Alt>t" -n -t string -s "$HOME/.local/bin/kitty" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary><Alt>t" -s "$HOME/.local/bin/kitty"
@@ -148,10 +147,6 @@ xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>t" -n -t st
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>t" -s "exo-open --launch TerminalEmulator"
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary>Escape" -n -t string -s "$HOME/.local/bin/sakura-launcher" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary>Escape" -s "$HOME/.local/bin/sakura-launcher"
-xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>space" -n -t string -s "$HOME/.local/bin/sakura-launcher" 2>/dev/null || \
-  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>space" -s "$HOME/.local/bin/sakura-launcher"
-xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>a" -n -t string -s "$HOME/.local/bin/sakura-launcher" 2>/dev/null || \
-  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>a" -s "$HOME/.local/bin/sakura-launcher"
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Shift><Super>s" -n -t string -s "flameshot gui" 2>/dev/null || \
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Shift><Super>s" -s "flameshot gui"
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/Print" -n -t string -s "flameshot gui" 2>/dev/null || \
