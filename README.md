@@ -12,7 +12,7 @@
 ![Theme](https://img.shields.io/badge/Palette-Obsidian%20Plum%20%26%20Sakura-c49bff?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-9d91a3?style=for-the-badge)
 
-[**Screenshots**](#-screenshots) · [**Highlights**](#-highlights) · [**Performance**](#-lightweight-footprint--performance-modes) · [**Shortcuts**](#%EF%B8%8F-keyboard-shortcuts--aliases) · [**Install**](#-one-step-install-xubuntu--xfce-linux) · [**Laptop Touchpad (`winpad-x11`)**](#-optional-laptop-precision-touchpad-winpad-x11)
+[**Video Preview**](#-live-showcase--motion-preview) · [**Screenshots**](#-screenshots) · [**Palette**](#-obsidian-plum-palette) · [**Highlights**](#-highlights) · [**Performance**](#-lightweight-footprint--performance-modes) · [**Shortcuts**](#%EF%B8%8F-keyboard-shortcuts--aliases) · [**Install**](#-one-step-install-xubuntu--xfce-linux) · [**Touchpad (`winpad-x11`)**](#-optional-laptop-precision-touchpad-winpad-x11)
 
 <br/>
 
@@ -25,6 +25,20 @@
 > [!IMPORTANT]
 > **Built & Daily-Driven Primarily on Xubuntu 22.04 LTS (XFCE on X11)**
 > All themes, Picom GLX hybrid-GPU tuning, XFWM4 window rules, notification styles, and sysfs backlight controls are developed and tested on **Xubuntu 22.04 LTS** as the main target, with compatibility for **Xubuntu 24.04 LTS** and Debian/Ubuntu XFCE desktops.
+
+---
+
+## 🎬 Live Showcase & Motion Preview
+
+<div align="center">
+
+<a href="assets/videos/midnight-sakura-showcase.mp4">
+  <img src="assets/screenshots/showcase-preview.webp" alt="Midnight Sakura XFCE 60fps Animated Showcase — Petals, Kitty, Cava, btop++, Alt+Tab & Unified Hub" width="94%" />
+</a>
+<br/>
+<sub><b>Live Motion Tour</b> — drifting <code>sakura-petals</code>, frosted <code>kitty</code> + <code>fastfetch</code> + <code>cava</code> + <code>btop++</code>, live <code>Alt+Tab</code> previews, Docklike bottom dock &amp; Unified Hub.<br/>👉 <a href="assets/videos/midnight-sakura-showcase.mp4"><b>Watch / Download Full 1080p 60 FPS Video (MP4 · 4.6 MB)</b></a></sub>
+
+</div>
 
 ---
 
@@ -47,6 +61,18 @@
 </table>
 
 </div>
+
+---
+
+## 🎨 Obsidian-Plum Palette
+
+| Role | Hex | Usage |
+|---|---|---|
+| **Base Obsidian Plum** | `#0d0911` | Kitty background, XFWM4 titlebars, Docklike dock, Unified Hub &amp; Cairo HUD |
+| **Elevated Surface** | `#150f1c` | Active cards, `sakura-alttab` tiles &amp; `Midnight-Sakura` notification toasts |
+| **Sakura Pink** | `#ff85b8` | Active borders, focus accents, sliders, progress rings &amp; `cava` base gradient |
+| **Twilight Lavender** | `#c49bff` | Secondary accents, GPU/RAM rings, Starship prompt &amp; `cava` peak gradient |
+| **Soft Blossom Text** | `#f8dfe9` | High-legibility dark-room typography (`Poppins` &amp; `JetBrainsMono Nerd Font`) |
 
 ---
 
