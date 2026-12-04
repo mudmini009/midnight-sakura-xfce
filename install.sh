@@ -64,7 +64,7 @@ if [ "$SKIP_APT" = false ]; then
   PKGS=(
     curl git unzip xz-utils ca-certificates
     gcc g++ make cmake meson ninja-build pkg-config
-    papirus-icon-theme fonts-noto-color-emoji cava flameshot imagemagick xclip wmctrl xfce4-power-manager
+    papirus-icon-theme fonts-noto-color-emoji cava flameshot imagemagick xclip wmctrl xfce4-power-manager xfce4-notifyd xcape
     python3-gi python3-gi-cairo python3-cairo python3-pil
     libgtk-3-dev libcairo2-dev libx11-dev libxext-dev
     libwnck-3-dev libxcomposite-dev
@@ -224,6 +224,14 @@ if [ ! -d "$HOME/.local/share/icons/Oreo-Spark-Pink" ] && [ ! -d "/usr/share/ico
   fi
 fi
 
+if [ -d "$HOME/.local/share/icons/Oreo-Spark-Pink" ] || [ -d "/usr/share/icons/Oreo-Spark-Pink" ]; then
+  mkdir -p "$HOME/.icons/default"
+  cat > "$HOME/.icons/default/index.theme" << 'EOF'
+[Icon Theme]
+Inherits=Oreo-Spark-Pink
+EOF
+fi
+
 bash "$REPO_ROOT/scripts/setup-papirus-pink.sh"
 
 # Pre-cache wallpaper thumbnails for instant Control Center open
@@ -269,9 +277,15 @@ ln -sf "$HOME/.local/share/themes/Catppuccin-Mocha-Pink/gtk-4.0/gtk.css" "$HOME/
 ln -sf "$HOME/.local/share/themes/Catppuccin-Mocha-Pink/gtk-4.0/gtk-dark.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
 ln -sfn "$HOME/.local/share/themes/Catppuccin-Mocha-Pink/gtk-4.0/assets" "$HOME/.config/gtk-4.0/assets"
 
-cat > "$HOME/.config/xfce4/helpers.rc" << 'EOF'
-TerminalEmulator=kitty
-EOF
+if [ -f "$HOME/.config/xfce4/helpers.rc" ]; then
+  sed -i '/^TerminalEmulator=/d' "$HOME/.config/xfce4/helpers.rc"
+fi
+echo "TerminalEmulator=kitty" >> "$HOME/.config/xfce4/helpers.rc"
+echo "kitty.desktop" > "$HOME/.config/xdg-terminals.list"
+if [ "$SKIP_APT" = false ] && [ -x "$HOME/.local/bin/kitty" ]; then
+  sudo update-alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator "$HOME/.local/bin/kitty" 90 2>/dev/null || true
+  sudo update-alternatives --set x-terminal-emulator "$HOME/.local/bin/kitty" 2>/dev/null || true
+fi
 
 mkdir -p "$HOME/.local/share/xfce4/helpers"
 cat > "$HOME/.local/share/xfce4/helpers/kitty.desktop" << EOF
@@ -407,6 +421,10 @@ if [ -n "${DISPLAY:-}" ]; then
   pkill -x picom 2>/dev/null || true
   pkill -x sakura-alttab 2>/dev/null || true
   pkill -x sakura-petals 2>/dev/null || true
+  pkill -x sakura-ui-daemo 2>/dev/null || true
+  if command -v xcape >/dev/null 2>&1 && ! pgrep -x xcape >/dev/null 2>&1; then
+    xcape -e 'Super_L=Control_L|Escape' >/dev/null 2>&1 &
+  fi
   "$HOME/.local/bin/sakura-fx-ctl" full || true
 fi
 
