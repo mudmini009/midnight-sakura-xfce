@@ -110,7 +110,7 @@ Switch visual modes instantaneously from the **Unified Hub (`Super`)** or via CL
 | **Full Visuals** | `sakura-fx-ctl full` | Desktop-layer petals + dual HUD + Picom blur & animations | Everyday coding, ricing & showcase vibes |
 | **Minimal HUD** | `sakura-fx-ctl chill` | Keeps Picom glass blur & HUD while pausing falling petals | Focused reading & battery saving |
 | **Petals Overlay** | `sakura-fx-ctl petals-above` | Sparse lightweight petals float click-through over windows + HUD | Ambient showcase |
-| **Performance Mode** | `sakura-fx-ctl perf` | Pauses petals & HUD (`0%` overlay CPU) while keeping the dark theme | Gaming, 3D rendering, ROS / Gazebo workloads |
+| **Performance Mode** | `sakura-fx-ctl perf` | Pauses petals, HUD & Picom (`0%` overlay/compositor overhead) | Steam gaming, 3D rendering, ROS / Gazebo |
 
 ---
 

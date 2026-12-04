@@ -168,7 +168,8 @@ case "${1:-status}" in
   perf|ros)
     set_petals_mode off
     stop_hud
-    notify "Performance Mode: Petals & HUD paused ⚡"
+    pkill -x picom 2>/dev/null || true
+    notify "Performance Mode: Petals, HUD & Picom paused ⚡"
     ;;
   control)
     exec "$HOME/.local/bin/sakura-control"

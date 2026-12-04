@@ -946,7 +946,7 @@ class SakuraHub(Gtk.Window):
             ("full", "blossom", "Full Visuals", "Desktop petals + HUD + blur", (1.0, 0.52, 0.72, 0.96), 0, 0),
             ("chill", "moon", "Minimal HUD", "Glass blur & HUD · pauses petals", (0.77, 0.61, 0.97, 0.96), 1, 0),
             ("petals-above", "layers", "Petals Overlay", "Sparse floating petals + HUD", (0.94, 0.68, 0.86, 0.96), 0, 1),
-            ("perf", "bolt", "Performance Mode", "Pauses petals & HUD · max FPS/ROS", (0.64, 0.82, 1.0, 0.96), 1, 1),
+            ("perf", "bolt", "Performance Mode", "Pauses petals, HUD & blur · max FPS", (0.64, 0.82, 1.0, 0.96), 1, 1),
         ]
         for key, icon_k, title_txt, sub_txt, icol, col, row in modes:
             b = Gtk.Button()
