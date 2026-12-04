@@ -58,7 +58,7 @@
 - **🖼️ Native C Live `Alt+Tab` Window Previews (`sakura-alttab`):** Captures live `XComposite` window thumbnails on-demand with boundary-clamped left-to-right navigation across open workspace windows.
 - **⚡ Sub-5ms Unified Hub & Desktop-Layer Telemetry HUD (`sakura-ui-daemon`):**
   - Solo **`Super`** (or the single top-left lotus button) opens the Unified Hub (`App Search`, `Modes`, `Volume`, `Real Hardware Backlight`, `Blur`, `Kitty Opacity`, `3 Wallpapers`, `Shortcuts`).
-  - Dual-monitor **`SakuraHUD`** renders CPU, RAM, GPU circular gauges, clock, and MPRIS media controls directly on the X11 desktop layer (`_NET_WM_WINDOW_TYPE_DESKTOP`), so application windows stay cleanly on top.
+  - Dual-monitor **`SakuraHUD`** renders CPU, RAM, GPU circular gauges, clock, and MPRIS media controls in the top-right corner on the X11 desktop layer (`_NET_WM_WINDOW_TYPE_DESKTOP`), keeping left-side desktop icons and application windows cleanly unobstructed.
 - **🎨 Clean Color Emoji Fallback & Modern Bottom Dock:** Fixes `sans-serif` font priority cleanly (`Noto Sans` before `Noto Color Emoji`) so UI labels stay crisp everywhere while emojis render in full color, paired with a floating rounded **Docklike** bottom dock.
 - **🌸 Zero-Lag C Cherry Blossom Overlay (`sakura-petals`):** Click-through Cairo sakura petals (`~25 MiB` RSS) that auto-pause inside fullscreen apps and turn off in one click.
 - **🧰 Complete Modern Linux CLI Out of the Box:** Auto-provisions **Kitty** (`>=0.37` with clipboard copy-on-select and cursor trails), **Fastfetch**, **Starship**, **btop++**, **cava**, **eza**, **bat**, and **fzf**.
