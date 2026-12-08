@@ -613,8 +613,9 @@ class SakuraHUD(Gtk.Window):
         disp = Gdk.Display.get_default()
         n = disp.get_n_monitors()
         idx = self.mon_idx if self.mon_idx < n else 0
-        geom = disp.get_monitor(idx).get_geometry()
-        top_offset = 54 if idx == 0 else 26
+        mon = disp.get_monitor(idx)
+        geom = mon.get_geometry()
+        top_offset = 54 if mon.is_primary() else 26
         self.move(geom.x + geom.width - self.W - 26, geom.y + top_offset)
 
     def on_click(self, _w, ev):

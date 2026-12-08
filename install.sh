@@ -192,7 +192,7 @@ if [ "$NEED_PICOM" = true ]; then
 fi
 
 gcc -O3 -Wall -Wextra -Werror=implicit-function-declaration -Wno-deprecated-declarations "$REPO_ROOT/bin/sakura-petals.c" \
-  -o "$HOME/.local/bin/sakura-petals" $(pkg-config --cflags --libs gtk+-3.0 gdk-x11-3.0 cairo x11) -lm
+  -o "$HOME/.local/bin/sakura-petals" $(pkg-config --cflags --libs gtk+-3.0 gdk-x11-3.0 cairo x11 xext) -lm
 gcc -O3 -Wall -Wextra -Werror=implicit-function-declaration -Wno-deprecated-declarations "$REPO_ROOT/bin/sakura-alttab.c" \
   -o "$HOME/.local/bin/sakura-alttab" $(pkg-config --cflags --libs gtk+-3.0 gdk-x11-3.0 libwnck-3.0 xcomposite x11 cairo) -lm
 gcc -O3 -Wall -Wextra -Werror=implicit-function-declaration "$REPO_ROOT/bin/sakura-toggle.c" -o "$HOME/.local/bin/sakura-toggle"

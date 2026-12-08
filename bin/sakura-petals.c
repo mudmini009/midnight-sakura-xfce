@@ -10,6 +10,7 @@
 #include <cairo.h>
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
+#include <X11/extensions/shape.h>
 #include <fcntl.h>
 #include <math.h>
 #include <signal.h>
@@ -100,6 +101,55 @@ static void set_click_through(GtkWidget *win) {
     cairo_region_t *empty = cairo_region_create();
     gdk_window_input_shape_combine_region(gdk_win, empty, 0, 0);
     cairo_region_destroy(empty);
+
+    Display *dpy = GDK_DISPLAY_XDISPLAY(gdk_window_get_display(gdk_win));
+    Window xid = GDK_WINDOW_XID(gdk_win);
+    if (dpy && xid) {
+        XShapeCombineRectangles(dpy, xid, ShapeInput, 0, 0, NULL, 0, ShapeSet, Unsorted);
+        Window root_r = None, parent_r = None, *children_r = NULL;
+        unsigned int n_child = 0;
+        if (XQueryTree(dpy, xid, &root_r, &parent_r, &children_r, &n_child)) {
+            if (children_r) XFree(children_r);
+            if (parent_r != None && parent_r != root_r) {
+                XShapeCombineRectangles(dpy, parent_r, ShapeInput, 0, 0, NULL, 0, ShapeSet, Unsorted);
+            }
+        }
+        XFlush(dpy);
+    }
+}
+
+static gboolean on_win_event_click_through(GtkWidget *win, GdkEvent *ev, gpointer data) {
+    (void)ev; (void)data;
+    set_click_through(win);
+    return FALSE;
+}
+
+static guint shape_enforce_id = 0;
+static int shape_enforce_ticks = 0;
+
+static gboolean enforce_shape_pass(gpointer user_data) {
+    (void)user_data;
+    for (int mi = 0; mi < n_mons; mi++) {
+        GtkWidget *win = mons[mi].win;
+        if (gtk_widget_get_visible(win)) {
+            set_click_through(win);
+            GdkWindow *gw = gtk_widget_get_window(win);
+            if (gw && !above_mode) gdk_window_lower(gw);
+        }
+    }
+    shape_enforce_ticks++;
+    if (shape_enforce_ticks >= 8) {
+        shape_enforce_id = 0;
+        return G_SOURCE_REMOVE;
+    }
+    return G_SOURCE_CONTINUE;
+}
+
+static void schedule_shape_enforce(void) {
+    shape_enforce_ticks = 0;
+    if (!shape_enforce_id) {
+        shape_enforce_id = g_timeout_add(250, enforce_shape_pass, NULL);
+    }
 }
 
 static void update_visibility_and_layer(void) {
@@ -128,6 +178,7 @@ static void update_visibility_and_layer(void) {
         }
         gtk_widget_queue_draw(win);
     }
+    if (show) schedule_shape_enforce();
 }
 
 static gboolean check_active_fullscreen(void) {
@@ -463,6 +514,8 @@ int main(int argc, char **argv) {
 
         g_signal_connect(win, "draw", G_CALLBACK(on_draw), m);
         g_signal_connect(win, "realize", G_CALLBACK(set_click_through), NULL);
+        g_signal_connect(win, "map-event", G_CALLBACK(on_win_event_click_through), NULL);
+        g_signal_connect(win, "configure-event", G_CALLBACK(on_win_event_click_through), NULL);
         g_signal_connect(win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     }
 
